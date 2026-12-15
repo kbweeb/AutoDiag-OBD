@@ -1,0 +1,38 @@
+@model AutoDiag.Models.HomeViewModel
+@{
+    ViewData["Title"] = "Vehicles";
+}
+
+<h1 class="h3 mb-3">Vehicles</h1>
+
+@if (Model.BackendError != null)
+{
+    <div class="alert alert-danger">
+        <strong>Backend not reachable.</strong> @Model.BackendError
+        <div class="small mt-1">Expected at <code>@Model.BackendUrl</code> — start it with <code>scripts\start-backend.bat</code>.</div>
+    </div>
+}
+else if (Model.Vehicles.Count == 0)
+{
+    <div class="alert alert-info">
+        No vehicles yet. A vehicle appears automatically the first time the ESP32 (or the simulator)
+        posts telemetry to <code>@Model.BackendUrl/api/v1/telemetry</code>.
+    </div>
+}
+else
+{
+    <div class="list-group">
+        @foreach (var v in Model.Vehicles)
+        {
+            <a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center"
+               asp-controller="Dashboard" asp-action="Index" asp-route-id="@v.VehicleId">
+                <span>
+                    <strong>@v.DisplayName</strong>
+                    <span class="text-muted small d-block">@v.VehicleId
+                        @(v.LastSeen.HasValue ? " · last seen " + v.LastSeen.Value.ToLocalTime().ToString("g") : "")</span>
+                </span>
+                <span class="status-pill status-@v.Status.ToLowerInvariant()">@v.Status</span>
+            </a>
+        }
+    </div>
+}

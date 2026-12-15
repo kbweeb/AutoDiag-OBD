@@ -1,0 +1,58 @@
+HELP.md
+target/
+.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+### STS ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+### IntelliJ IDEA ###
+.idea
+*.iws
+*.iml
+*.ipr
+
+### NetBeans ###
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+### VS Code ###
+.vscode/
+
+### AutoDiag ###
+bin/
+obj/
+.vs/
+venv/
+backend/data/
+__pycache__/
+.pytest_cache/
+pgdata/
+pgdata.log
+
+backups/
+
+misc/
+.junie/
+*.csproj.user
+ai-service/training/work/
+ai-service/training/.venv/
+
+# presentations and office files saved into the project root by mistake
+/*.pptx
+/*.docx
+/*.xlsx
+/*.pdf

@@ -1,0 +1,73 @@
+@model AutoDiag.Models.DashboardViewModel
+@{
+    ViewData["Title"] = Model.DisplayName;
+}
+
+<div id="dash" class="dash"
+     data-vehicle="@Model.VehicleId"
+     data-refresh="@Model.RefreshSeconds"
+     data-history-minutes="@Model.HistoryMinutes">
+
+    <div class="dash-head">
+        <div>
+            <h1 class="h4 mb-0">@Model.DisplayName</h1>
+            <div class="text-muted small">@Model.VehicleId · <span id="last-seen">waiting for data…</span></div>
+        </div>
+        <span id="conn" class="conn conn-wait" title="Connection">●</span>
+    </div>
+    <partial name="_VehicleTabs" model="@((Model.VehicleId, "Live"))" />
+
+    <div id="banner" class="banner banner-no_data">
+        <div>
+            <div class="banner-status" id="status-text">NO DATA</div>
+            <div class="small" id="status-sub">No readings received yet</div>
+        </div>
+        <div class="banner-score"><span id="score">–</span><small>/100</small></div>
+    </div>
+
+    <div id="error" class="alert alert-danger d-none"></div>
+
+    <section class="gauges">
+        <div class="gauge" data-key="rpm" data-max="7000" data-warn="4000" data-unit="rpm" data-label="Engine speed"></div>
+        <div class="gauge" data-key="speedKph" data-max="200" data-unit="km/h" data-label="Speed"></div>
+        <div class="gauge" data-key="coolantTempC" data-min="40" data-max="130" data-warn="100" data-crit="108" data-unit="°C" data-label="Coolant"></div>
+    </section>
+
+    <section class="bars card-ish">
+        <div class="bar" data-key="engineLoadPct" data-label="Engine load"></div>
+        <div class="bar" data-key="throttlePositionPct" data-label="Throttle"></div>
+        <div class="bar" data-key="fuelLevelPct" data-label="Fuel" data-low="12"></div>
+    </section>
+
+    <section class="card-ish">
+        <div class="section-title">
+            <span>Trend (last @Model.HistoryMinutes min)</span>
+            <select id="chart-metric" class="form-select form-select-sm w-auto">
+                <option value="rpm">RPM</option>
+                <option value="speedKph">Speed</option>
+                <option value="coolantTempC" selected>Coolant °C</option>
+                <option value="engineLoadPct">Load %</option>
+                <option value="fuelLevelPct">Fuel %</option>
+            </select>
+        </div>
+        <canvas id="chart" height="160"></canvas>
+    </section>
+
+    <section class="card-ish">
+        <div class="section-title"><span>Alerts &amp; fault codes</span></div>
+        <div id="dtcs" class="dtc-row"></div>
+        <ul id="alerts" class="alert-list"><li class="text-muted">No alerts.</li></ul>
+    </section>
+
+    <section class="card-ish">
+        <div class="section-title"><span>AI diagnosis</span></div>
+        <textarea id="question" class="form-control mb-2" rows="2" maxlength="500"
+                  placeholder="Optional: describe what you notice, e.g. 'car shakes at traffic lights'"></textarea>
+        <button id="diagnose" class="btn btn-primary w-100">Diagnose my car</button>
+        <div id="diagnosis" class="mt-3"></div>
+    </section>
+</div>
+
+@section Scripts {
+    <script src="~/js/dashboard.js" asp-append-version="true"></script>
+}

@@ -1,0 +1,43 @@
+@model AutoDiag.Models.VehicleEditModel
+@{
+    ViewData["Title"] = "Edit " + Model.VehicleId;
+}
+
+<div class="page-head">
+    <div>
+        <h1 class="h4 mb-0">Edit vehicle</h1>
+        <div class="text-muted small">@Model.VehicleId</div>
+    </div>
+</div>
+<partial name="_VehicleTabs" model="@((Model.VehicleId, "Edit"))" />
+
+<section class="card-ish form-card">
+    <form asp-action="Edit" asp-route-id="@Model.VehicleId" method="post" novalidate>
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+        <div class="mb-3">
+            <label asp-for="Make" class="form-label"></label>
+            <input asp-for="Make" class="form-control" placeholder="e.g. Toyota" autocomplete="off" />
+            <span asp-validation-for="Make" class="text-danger small"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Model" class="form-label"></label>
+            <input asp-for="Model" class="form-control" placeholder="e.g. Corolla" autocomplete="off" />
+            <span asp-validation-for="Model" class="text-danger small"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Year" class="form-label"></label>
+            <input asp-for="Year" class="form-control" placeholder="e.g. 2018" inputmode="numeric" />
+            <span asp-validation-for="Year" class="text-danger small"></span>
+        </div>
+
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Save</button>
+            <a class="btn btn-outline-secondary" asp-action="Details" asp-route-id="@Model.VehicleId">Cancel</a>
+        </div>
+    </form>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

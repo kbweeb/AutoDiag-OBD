@@ -1,0 +1,15 @@
+fastapi>=0.115
+uvicorn[standard]>=0.30
+pydantic>=2.7
+numpy>=1.26
+httpx>=0.27
+requests>=2.31
+pytest>=8.0
+scikit-learn>=1.5
+joblib>=1.4
+# Optional: better semantic search (downloads a ~90 MB model on first run).
+# Install it, then set AUTODIAG_EMBEDDER=fastembed
+# fastembed>=0.4
+# Fine-tuned RAG retriever + writer (models/retriever, models/writer; see training/)
+onnxruntime>=1.20
+tokenizers>=0.20

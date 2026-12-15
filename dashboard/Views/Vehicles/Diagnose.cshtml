@@ -1,0 +1,221 @@
+@model AutoDiag.Models.DiagnoseViewModel
+@{
+    ViewData["Title"] = "Diagnose · " + Model.DisplayName;
+    var d = Model.Result;
+}
+
+<div class="page-head">
+    <div>
+        <h1 class="h4 mb-0">@Model.DisplayName</h1>
+        <div class="text-muted small">@Model.VehicleId</div>
+    </div>
+</div>
+<partial name="_VehicleTabs" model="@((Model.VehicleId, "Diagnose"))" />
+
+<section class="card-ish">
+    <div class="section-title"><span>AI diagnosis</span></div>
+    <p class="small text-muted">Uses the latest readings, up to 60 days of history, fault-code history and the health rules. Tell it what you notice, and anything that happened to the car (a crash, a pothole, a flood, new fuel, a recent repair) and when: it will check what that could have damaged.</p>
+    <form asp-action="Diagnose" asp-route-id="@Model.VehicleId" method="post" id="diagnose-form">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+        <label asp-for="Question" class="form-label"></label>
+        <textarea asp-for="Question" class="form-control mb-1" rows="2" maxlength="500"
+                  placeholder="e.g. 'car shakes at traffic lights' or 'a taxi hit my front bumper yesterday'"></textarea>
+        <span asp-validation-for="Question" class="text-danger small d-block mb-2"></span>
+        <button type="submit" class="btn btn-primary w-100" id="diagnose-btn">Diagnose my car</button>
+    </form>
+</section>
+
+@if (Model.Error != null)
+{
+    <div class="alert alert-danger"><strong>Diagnosis failed.</strong> @Model.Error</div>
+}
+
+@if (d != null)
+{
+    <section class="card-ish diag">
+        <div class="section-title">
+            <span><span class="sev sev-@d.Severity.ToLowerInvariant()">@d.Severity</span> Result</span>
+            <span class="small text-muted">@d.GeneratedAt.ToLocalTime().ToString("T")</span>
+        </div>
+        <p class="mb-0">@d.Summary</p>
+        <div id="writeup" data-writeup-id="@d.WriteupId" hidden></div>
+
+        @if (d.LikelyCauses.Count > 0)
+        {
+            <h6>Likely causes</h6>
+            <ul>@foreach (var c in d.LikelyCauses) { <li>@c</li> }</ul>
+        }
+        @if (d.RecommendedActions.Count > 0)
+        {
+            <h6>What to do</h6>
+            <ul>@foreach (var a in d.RecommendedActions) { <li>@a</li> }</ul>
+        }
+        @if (d.References.Count > 0)
+        {
+            <div class="refs">
+                Based on: @string.Join(", ", d.References.Select(r => $"{r.Code} ({r.Title})"))
+                · source: @d.Source
+            </div>
+        }
+    </section>
+
+    var inc = d.Incident;
+    if (inc != null)
+    {
+        <section class="card-ish diag incident-card">
+            <div class="section-title">
+                <span><span class="sev sev-@inc.Severity.ToLowerInvariant()">@inc.Severity</span> @inc.Title</span>
+                <span class="small text-muted">
+                    @(inc.Zone != null ? inc.Zone + (inc.ZoneAssumed ? " (assumed)" : "") + " · " : "")@(inc.OccurredOn?.ToString("d MMM") ?? "date not given")
+                </span>
+            </div>
+            <p>@inc.Summary</p>
+
+            <h6>What it could have damaged</h6>
+            <ul class="part-list">
+                @foreach (var p in inc.Parts)
+                {
+                    var label = p.Status switch { "likely_damaged" => "Data shows damage", "pre_existing" => "Was like this before", "no_sign" => "No sign yet", _ => "Check by eye" };
+                    var css = p.Status switch { "likely_damaged" => "part-bad", "pre_existing" => "part-pre", "no_sign" => "part-ok", _ => "part-check" };
+                    <li class="@css">
+                        <div class="d-flex justify-content-between gap-2">
+                            <strong>@p.Name</strong>
+                            <span class="part-tag">@label</span>
+                        </div>
+                        <div class="small text-muted">@p.Why</div>
+                        @foreach (var e in p.Evidence) { <div class="small part-evidence">@e</div> }
+                        @if (p.Status == "inspect" || p.Status == "pre_existing") { <div class="small">@p.Inspect</div> }
+                        @if (p.LikelyDamaged) { <div class="small"><em>Next:</em> @p.Inspect</div> }
+                    </li>
+                }
+            </ul>
+
+            @if (inc.Safety.Count > 0)
+            {
+                <h6>Before you drive</h6>
+                <ul>@foreach (var s in inc.Safety) { <li>@s</li> }</ul>
+            }
+            @if (inc.FollowUps.Count > 0)
+            {
+                <h6>Tell me more to sharpen this</h6>
+                <ul class="small">@foreach (var q in inc.FollowUps) { <li>@q</li> }</ul>
+            }
+        </section>
+    }
+
+    var ma = d.Analysis;
+    if (ma != null && !ma.IsHealthy)
+    {
+        var rc = ma.RootCause;
+        <section class="card-ish diag model-diag">
+            <div class="section-title">
+                <span><span class="sev sev-@ma.Severity.ToLowerInvariant()">@ma.Severity</span> Root cause</span>
+                <span class="small text-muted">@ma.HistoryDays days of history</span>
+            </div>
+            <div class="rc-head">
+                <div>
+                    <div class="rc-title">@rc.Title</div>
+                    <div class="small text-muted">@rc.System</div>
+                </div>
+                <div class="rc-conf" title="Model confidence">@rc.Confidence.ToString("P0")</div>
+            </div>
+            <div class="progress-row" title="How far the fault has developed">
+                <span class="small text-muted">Fault progress</span>
+                <div class="b-track"><div class="b-fill" style="width:@((int)Math.Round(ma.FaultProgress * 100))%"></div></div>
+            </div>
+            @if (ma.LowConfidence)
+            {
+                <p class="small text-warning mb-0">The data fits several faults; treat this as a best guess.</p>
+            }
+
+            <h6>How it happened</h6>
+            <p class="mb-0">@rc.Mechanism</p>
+
+            @if (rc.Evidence.Count > 0)
+            {
+                <h6>What your car's data shows</h6>
+                <ul>@foreach (var e in rc.Evidence) { <li>@e</li> }</ul>
+            }
+
+            <h6>When it started</h6>
+            <p class="mb-0">@ma.Onset.Description</p>
+
+            <h6>How to proceed</h6>
+            <ol class="ps-3 mb-0">@foreach (var s in ma.Actions) { <li>@s</li> }</ol>
+
+            @if (rc.Contributing.Count > 0)
+            {
+                <h6>Usual reasons this happens</h6>
+                <ul>@foreach (var c in rc.Contributing) { <li>@c</li> }</ul>
+            }
+
+            @if (ma.Alternatives.Count > 0)
+            {
+                <h6>Also possible</h6>
+                <ul>@foreach (var alt in ma.Alternatives) { <li>@alt.Title <span class="text-muted">(@alt.Confidence.ToString("P0"))</span></li> }</ul>
+            }
+        </section>
+    }
+
+    if (ma != null)
+    {
+        <section class="card-ish diag">
+            <div class="section-title">
+                <span>What happens next</span>
+                @if (ma.Prognosis.DaysToCritical is double dtc)
+                {
+                    <span class="small @(dtc < 7 ? "text-danger" : "text-muted")">
+                        @(dtc < 1 ? "critical now" : $"critical in ~{Math.Round(dtc)} days")
+                    </span>
+                }
+            </div>
+            <p class="mb-2">@ma.Prognosis.Outlook</p>
+            @foreach (var r in ma.Prognosis.Risks)
+            {
+                <div class="bar risk @(r.Probability >= 0.5 ? "risk-high" : r.Probability >= 0.2 ? "risk-mid" : "")">
+                    <div class="b-top"><span>@r.Title</span><strong>@r.Probability.ToString("P0")</strong></div>
+                    <div class="b-track"><div class="b-fill" style="width:@((int)Math.Round(r.Probability * 100))%"></div></div>
+                </div>
+            }
+            @if (ma.Prognosis.Risks.Count > 0)
+            {
+                <div class="small text-muted">Chance within the next @ma.Prognosis.Risks[0].HorizonDays days if nothing is repaired.</div>
+            }
+            @if (ma.Prognosis.Trends.Count > 0)
+            {
+                <h6>Trends</h6>
+                <ul>@foreach (var t in ma.Prognosis.Trends) { <li>@t</li> }</ul>
+            }
+            <div class="refs">Model @ma.ModelVersion · @ma.Disclaimer</div>
+        </section>
+    }
+
+    if (d.DiagnosisId is long diagnosisId)
+    {
+        <section class="card-ish feedback-cta">
+            <div>
+                <strong>Had it looked at?</strong>
+                <div class="small text-muted">Tell AutoDiag what the mechanic actually found. Every confirmed repair teaches the AI.</div>
+            </div>
+            <a class="btn btn-outline-primary" asp-action="Repairs" asp-route-id="@Model.VehicleId"
+               asp-route-diagnosisId="@diagnosisId" asp-fragment="record">Record the repair</a>
+        </section>
+    }
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            var w = document.getElementById('writeup');
+            if (w && w.dataset.writeupId) window.autodiagWriteup(w, w.dataset.writeupId);
+        })();
+        // The AI can take a few seconds; show that something is happening.
+        document.getElementById('diagnose-form').addEventListener('submit', function () {
+            if (window.jQuery && !$(this).valid()) return;
+            var b = document.getElementById('diagnose-btn');
+            b.disabled = true;
+            b.textContent = 'Diagnosing…';
+        });
+    </script>
+}

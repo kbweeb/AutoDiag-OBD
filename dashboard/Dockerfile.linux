@@ -1,0 +1,14 @@
+# Linux image of the dashboard for Render. (Dockerfile next to it is Visual Studio's Windows container.)
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+WORKDIR /src
+COPY AutoDiag.csproj .
+RUN dotnet restore AutoDiag.csproj
+COPY . .
+RUN dotnet publish AutoDiag.csproj -c Release -o /app /p:UseAppHost=false
+
+FROM mcr.microsoft.com/dotnet/aspnet:10.0
+WORKDIR /app
+COPY --from=build /app .
+ENV ASPNETCORE_ENVIRONMENT=Production DOTNET_gcServer=0 DOTNET_GCHeapHardLimit=0x10000000
+# Render sends traffic to $PORT (10000 by default)
+CMD ["sh", "-c", "ASPNETCORE_URLS=http://0.0.0.0:${PORT:-8080} exec dotnet AutoDiag.dll"]

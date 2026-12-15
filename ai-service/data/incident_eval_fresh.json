@@ -1,0 +1,82 @@
+[
+ {
+  "text": "someone backed into my car in the market car park",
+  "incident": "collision"
+ },
+ {
+  "text": "I swerved to avoid a dog and hit the median",
+  "incident": "collision"
+ },
+ {
+  "text": "got rear-ended by a sprinter bus at Tetteh Quarshie",
+  "incident": "collision"
+ },
+ {
+  "text": "The front of the car hit a concrete barrier at about 60",
+  "incident": "collision"
+ },
+ {
+  "text": "my sister had a minor crash with the car, just the bumper",
+  "incident": "collision"
+ },
+ {
+  "text": "I drove over a deep pothole and now there's a scraping noise",
+  "incident": "underbody_strike"
+ },
+ {
+  "text": "the car fell into an open drain",
+  "incident": "underbody_strike"
+ },
+ {
+  "text": "hit a big stone under the car on the village road",
+  "incident": "underbody_strike"
+ },
+ {
+  "text": "water was flowing over the road and I went through it",
+  "incident": "flood"
+ },
+ {
+  "text": "the car got stuck in a flooded area overnight",
+  "incident": "flood"
+ },
+ {
+  "text": "the radiator boiled over and the car stopped on the road",
+  "incident": "overheat_event"
+ },
+ {
+  "text": "I drove with the temperature high for a while before stopping",
+  "incident": "overheat_event"
+ },
+ {
+  "text": "the pump attendant put diesel in my Corolla",
+  "incident": "bad_fuel"
+ },
+ {
+  "text": "the fuel tank got empty on the motorway",
+  "incident": "ran_out_of_fuel"
+ },
+ {
+  "text": "my battery died and I jump-started it with my friend's car",
+  "incident": "battery_jump"
+ },
+ {
+  "text": "I left the car parked for two months",
+  "incident": "long_storage"
+ },
+ {
+  "text": "the fitter worked on the cooling system yesterday",
+  "incident": "recent_service"
+ },
+ {
+  "text": "the brakes make noise",
+  "incident": "none"
+ },
+ {
+  "text": "why is my car using so much fuel",
+  "incident": "none"
+ },
+ {
+  "text": "engine light came on this morning",
+  "incident": "none"
+ }
+]

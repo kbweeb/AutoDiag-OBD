@@ -1,0 +1,175 @@
+@model AutoDiag.Models.RepairsViewModel
+@{
+    ViewData["Title"] = "Repairs · " + Model.DisplayName;
+    var f = Model.Form;
+    var bySystem = Model.Causes.Where(c => c.Id != "healthy").GroupBy(c => c.System).OrderBy(g => g.Key);
+    var healthy = Model.Causes.FirstOrDefault(c => c.Id == "healthy");
+}
+
+<div class="page-head">
+    <div>
+        <h1 class="h4 mb-0">@Model.DisplayName</h1>
+        <div class="text-muted small">@Model.VehicleId</div>
+    </div>
+</div>
+<partial name="_VehicleTabs" model="@((Model.VehicleId, "Repairs"))" />
+
+@if (TempData["Flash"] is string flash)
+{
+    <div class="alert alert-success py-2">@flash</div>
+}
+@if (Model.BackendError != null)
+{
+    <div class="alert alert-danger"><strong>Backend not reachable.</strong> @Model.BackendError</div>
+}
+
+@if (Model.Judged > 0)
+{
+    <div class="stat-grid mb-3">
+        <div class="stat stat-ok"><div class="stat-num">@Model.Agreed / @Model.Judged</div><div class="stat-lab">AI diagnoses confirmed by a repair</div></div>
+        <div class="stat"><div class="stat-num">@Model.Repairs.Count</div><div class="stat-lab">Repairs recorded</div></div>
+    </div>
+}
+
+<section class="card-ish form-card" id="record">
+    <div class="section-title"><span>Record a repair</span></div>
+    <p class="small text-muted">What did the mechanic actually find? Confirmed repairs are used to retrain the AI on real cars, so it gets better at diagnosing the next one.</p>
+
+    <form asp-action="Repairs" asp-route-id="@Model.VehicleId" method="post" novalidate>
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+        <div class="mb-3">
+            <label asp-for="Form.DiagnosisId" class="form-label"></label>
+            <select asp-for="Form.DiagnosisId" class="form-select">
+                <option value="">Latest diagnosis before the repair (automatic)</option>
+                @foreach (var d in Model.Diagnoses)
+                {
+                    var label = $"{d.CreatedAt:d MMM HH:mm} · {d.PredictedTitle ?? "knowledge-base answer"}"
+                                + (d.Confidence is double c ? $" ({c:P0})" : "");
+                    <option value="@d.Id" selected="@(f.DiagnosisId == d.Id)">@label</option>
+                }
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Form.ConfirmedCause" class="form-label"></label>
+            <select asp-for="Form.ConfirmedCause" class="form-select" id="cause-select">
+                <option value="">Choose…</option>
+                @foreach (var g in bySystem)
+                {
+                    <optgroup label="@g.Key">
+                        @foreach (var c in g)
+                        {
+                            <option value="@c.Id" selected="@(f.ConfirmedCause == c.Id)">@c.Title</option>
+                        }
+                    </optgroup>
+                }
+                @if (healthy != null)
+                {
+                    <option value="healthy" selected="@(f.ConfirmedCause == "healthy")">Nothing wrong was found</option>
+                }
+                <option value="other" selected="@(f.ConfirmedCause == "other")">Something else (describe it)</option>
+            </select>
+            <span asp-validation-for="Form.ConfirmedCause" class="text-danger small"></span>
+            @if (Model.CausesUnavailable)
+            {
+                <div class="small text-warning mt-1">The AI service is offline, so its list of faults can't be shown. Describe the fault instead.</div>
+            }
+        </div>
+
+        <div class="mb-3" id="other-box">
+            <label asp-for="Form.OtherDescription" class="form-label"></label>
+            <input asp-for="Form.OtherDescription" class="form-control" placeholder="e.g. cracked exhaust manifold" />
+            <span asp-validation-for="Form.OtherDescription" class="text-danger small"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Form.WorkDone" class="form-label"></label>
+            <textarea asp-for="Form.WorkDone" class="form-control" rows="2" maxlength="500"
+                      placeholder="e.g. replaced radiator fan relay and fuse"></textarea>
+            <span asp-validation-for="Form.WorkDone" class="text-danger small"></span>
+        </div>
+
+        <div class="row g-3 mb-3">
+            <div class="col-sm-5">
+                <label asp-for="Form.RepairDate" class="form-label"></label>
+                <input asp-for="Form.RepairDate" type="date" class="form-control"
+                       max="@DateTime.Today.ToString("yyyy-MM-dd")" value="@f.RepairDate.ToString("yyyy-MM-dd")" />
+                <span asp-validation-for="Form.RepairDate" class="text-danger small"></span>
+            </div>
+            <div class="col-sm-7">
+                <label asp-for="Form.Outcome" class="form-label"></label>
+                <select asp-for="Form.Outcome" class="form-select">
+                    @foreach (var o in AutoDiag.Models.RepairsViewModel.Outcomes)
+                    {
+                        <option value="@o.Value" selected="@(f.Outcome == o.Value)">@o.Label</option>
+                    }
+                </select>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Form.Notes" class="form-label"></label>
+            <textarea asp-for="Form.Notes" class="form-control" rows="2" maxlength="1000"></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100">Save repair</button>
+    </form>
+</section>
+
+<section class="card-ish">
+    <div class="section-title"><span>Repair history</span></div>
+    @if (Model.Repairs.Count == 0)
+    {
+        <p class="text-muted small mb-0">No repairs recorded yet.</p>
+    }
+    else
+    {
+        <ul class="repair-list">
+            @foreach (var r in Model.Repairs)
+            {
+                <li>
+                    <div class="d-flex justify-content-between align-items-start gap-2">
+                        <div>
+                            <strong>@r.CauseLabel</strong>
+                            <div class="small text-muted">@r.RepairDate.ToString("d MMM yyyy")</div>
+                        </div>
+                        <span class="status-pill @(r.Outcome switch { "FIXED" => "status-ok", "PARTLY" => "status-warning", _ => "status-critical" })">
+                            @(r.Outcome switch { "FIXED" => "Fixed", "PARTLY" => "Partly fixed", _ => "Not fixed" })
+                        </span>
+                    </div>
+                    <div class="mt-1">@r.WorkDone</div>
+                    @if (r.PredictedTitle != null)
+                    {
+                        <div class="small mt-1 @(r.ModelAgreed == true ? "text-success" : r.ModelAgreed == false ? "text-danger" : "text-muted")">
+                            AI said: @r.PredictedTitle@(r.PredictedConfidence is double pc ? $" ({pc:P0})" : "")
+                            @(r.ModelAgreed == true ? " ✓ correct" : r.ModelAgreed == false ? " ✗ different" : "")
+                        </div>
+                    }
+                    else if (r.DiagnosisId == null)
+                    {
+                        <div class="small text-muted mt-1">No AI diagnosis before this repair; the readings from before it were saved instead.</div>
+                    }
+                    @if (r.Notes != null)
+                    {
+                        <div class="small text-muted mt-1">@r.Notes</div>
+                    }
+                </li>
+            }
+        </ul>
+    }
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Only ask for a description when "Something else" is chosen.
+        (function () {
+            var select = document.getElementById('cause-select');
+            var box = document.getElementById('other-box');
+            function sync() { box.style.display = select.value === 'other' ? '' : 'none'; }
+            select.addEventListener('change', sync);
+            sync();
+        })();
+    </script>
+}

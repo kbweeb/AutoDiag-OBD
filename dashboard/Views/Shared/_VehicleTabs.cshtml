@@ -1,0 +1,21 @@
+@* Tab bar shown on every vehicle page. Usage: <partial name="_VehicleTabs" model="@("TOYOTA-001", "Details")" /> *@
+@model (string VehicleId, string Active)
+@{
+    var tabs = new (string Label, string Controller, string Action)[]
+    {
+        ("Live", "Dashboard", "Index"),
+        ("Details", "Vehicles", "Details"),
+        ("History", "Vehicles", "History"),
+        ("Diagnose", "Vehicles", "Diagnose"),
+        ("Repairs", "Vehicles", "Repairs"),
+        ("Edit", "Vehicles", "Edit"),
+    };
+}
+<nav class="vehicle-tabs" aria-label="Vehicle pages">
+    @foreach (var t in tabs)
+    {
+        var active = t.Label == Model.Active;
+        <a class="vehicle-tab @(active ? "active" : "")" aria-current="@(active ? "page" : null)"
+           asp-controller="@t.Controller" asp-action="@t.Action" asp-route-id="@Model.VehicleId">@t.Label</a>
+    }
+</nav>

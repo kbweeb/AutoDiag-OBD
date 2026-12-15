@@ -1,0 +1,68 @@
+# AutoDiag on Render, free plan only. One Blueprint creates everything:
+#   autodiag-dashboard  (ASP.NET Core)   -> the page you open on your phone
+#   autodiag-backend    (Spring Boot)    -> REST API the ESP32 / simulator posts to
+#   autodiag-ai         (FastAPI + ONNX) -> trained diagnosis models + fine-tuned RAG retriever and writer
+#   autodiag-db         (PostgreSQL)     -> free database (Render deletes free databases after 30 days)
+# Free services sleep after 15 minutes without traffic; the first request after that wakes them (about a minute each).
+services:
+  - type: web
+    name: autodiag-ai
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerContext: ./ai-service
+    dockerfilePath: ./ai-service/Dockerfile
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: AUTODIAG_WRITER_BUDGET_S
+        value: "240"
+      - key: AUTODIAG_ORT_THREADS
+        value: "1"
+
+  - type: web
+    name: autodiag-backend
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerContext: ./backend
+    dockerfilePath: ./backend/Dockerfile
+    healthCheckPath: /actuator/health
+    autoDeploy: true
+    envVars:
+      - key: AUTODIAG_AI_BASE_URL     # public URL of autodiag-ai (free services cannot use the private network)
+        sync: false
+      - key: AUTODIAG_AI_TIMEOUT_SECONDS
+        value: "150"
+      - key: DB_HOST
+        fromDatabase: { name: autodiag-db, property: host }
+      - key: DB_PORT
+        fromDatabase: { name: autodiag-db, property: port }
+      - key: DB_NAME
+        fromDatabase: { name: autodiag-db, property: database }
+      - key: DB_USER
+        fromDatabase: { name: autodiag-db, property: user }
+      - key: DB_PASSWORD
+        fromDatabase: { name: autodiag-db, property: password }
+
+  - type: web
+    name: autodiag-dashboard
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerContext: ./dashboard
+    dockerfilePath: ./dashboard/Dockerfile.linux
+    healthCheckPath: /
+    autoDeploy: true
+    envVars:
+      - key: AutoDiag__BackendBaseUrl  # public URL of autodiag-backend
+        sync: false
+      - key: AutoDiag__DiagnoseTimeoutSeconds
+        value: "200"
+
+databases:
+  - name: autodiag-db
+    plan: free
+    region: frankfurt
+    databaseName: autodiag
+    user: autodiag

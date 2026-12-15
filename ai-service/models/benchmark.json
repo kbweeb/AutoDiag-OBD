@@ -1,0 +1,17 @@
+{
+  "python": "3.12.10",
+  "importSeconds": 1.3,
+  "startupSeconds": 2.2,
+  "requests": 200,
+  "latencyMs": {
+    "p50": 73.7,
+    "p95": 82.8,
+    "max": 131.9
+  },
+  "throughputPerSecond": 13.7,
+  "memoryMB": 213.3,
+  "modelFilesMB": {
+    "diagnosis_model.joblib": 9.3,
+    "incident_model.joblib": 1.03
+  }
+}

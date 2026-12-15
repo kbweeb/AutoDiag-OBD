@@ -1,0 +1,122 @@
+{
+  "modelVersion": "2.0.0-overnight",
+  "trainedAt": "2026-11-28T02:56:32+00:00",
+  "trainingCars": 300000,
+  "testCars": 7500,
+  "features": 290,
+  "selectedOn": "7500 validation cars",
+  "params": {
+    "learning_rate": 0.12,
+    "max_leaf_nodes": 31,
+    "min_samples_leaf": 50,
+    "l2_regularization": 3.0,
+    "max_features": 1.0
+  },
+  "rootCause": {
+    "accuracy": 0.9739,
+    "top3Accuracy": 0.9936,
+    "macroF1": 0.9763,
+    "healthyFalseAlarmRate": 0.0178,
+    "missedFaultRate": 0.0123,
+    "recallPerCause": {
+      "healthy": 0.982,
+      "thermostat_stuck_open": 0.997,
+      "thermostat_stuck_closed": 0.907,
+      "coolant_leak": 0.92,
+      "radiator_fan_failure": 0.993,
+      "water_pump_failure": 0.917,
+      "ect_sensor_fault": 1.0,
+      "ignition_coil_failure": 0.983,
+      "worn_spark_plugs": 0.987,
+      "vacuum_leak": 1.0,
+      "dirty_maf_sensor": 0.99,
+      "fuel_delivery_weak": 0.98,
+      "o2_sensor_aging": 0.973,
+      "catalyst_degraded": 0.99,
+      "evap_leak": 0.963,
+      "idle_control_fault": 1.0,
+      "vss_fault": 1.0,
+      "crank_cam_sensor": 1.0,
+      "injector_leak_rich": 0.967,
+      "transmission_slip": 0.973,
+      "egr_flow_low": 0.977,
+      "low_oil_pressure": 0.95,
+      "charging_system": 0.933
+    },
+    "topConfusions": [
+      {
+        "count": 16,
+        "actual": "thermostat_stuck_closed",
+        "predicted": "coolant_leak"
+      },
+      {
+        "count": 15,
+        "actual": "coolant_leak",
+        "predicted": "thermostat_stuck_closed"
+      },
+      {
+        "count": 15,
+        "actual": "charging_system",
+        "predicted": "healthy"
+      },
+      {
+        "count": 14,
+        "actual": "water_pump_failure",
+        "predicted": "thermostat_stuck_closed"
+      },
+      {
+        "count": 11,
+        "actual": "thermostat_stuck_closed",
+        "predicted": "water_pump_failure"
+      },
+      {
+        "count": 10,
+        "actual": "water_pump_failure",
+        "predicted": "coolant_leak"
+      },
+      {
+        "count": 9,
+        "actual": "low_oil_pressure",
+        "predicted": "healthy"
+      },
+      {
+        "count": 9,
+        "actual": "evap_leak",
+        "predicted": "healthy"
+      },
+      {
+        "count": 8,
+        "actual": "transmission_slip",
+        "predicted": "healthy"
+      },
+      {
+        "count": 8,
+        "actual": "injector_leak_rich",
+        "predicted": "healthy"
+      }
+    ]
+  },
+  "faultSeverityMAE": 0.0684,
+  "onset": {
+    "medianAbsErrorDays": 9.19,
+    "medianAbsErrorDaysWithinHistory": 5.76,
+    "within30PctOrSevenDays": 0.6859
+  },
+  "timeToCritical": {
+    "medianAbsErrorDaysWhenDueWithin60": 3.62
+  },
+  "risk30dMAE": {
+    "overheating": 0.0109,
+    "engine_damage": 0.0115,
+    "catalytic_converter": 0.0071,
+    "ignition": 0.0071,
+    "breakdown": 0.026,
+    "emissions": 0.0215,
+    "transmission": 0.0056,
+    "electrical": 0.0068
+  },
+  "efficiency": {
+    "predictMsPerCar": 28.55,
+    "modelSizeMB": 6.62
+  }
+}

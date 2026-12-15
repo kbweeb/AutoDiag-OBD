@@ -1,0 +1,78 @@
+@model AutoDiag.Models.HistoryViewModel
+@{
+    ViewData["Title"] = "History · " + Model.DisplayName;
+    string Label(int m) => m < 60 ? $"{m} min" : m < 1440 ? $"{m / 60} h" : "24 h";
+}
+
+<div class="page-head">
+    <div>
+        <h1 class="h4 mb-0">@Model.DisplayName</h1>
+        <div class="text-muted small">@Model.VehicleId</div>
+    </div>
+</div>
+<partial name="_VehicleTabs" model="@((Model.VehicleId, "History"))" />
+
+<form method="get" asp-action="History" asp-route-id="@Model.VehicleId" class="d-flex flex-wrap gap-2 align-items-center mb-3">
+    <label for="minutes" class="small text-muted">Show the last</label>
+    <select id="minutes" name="minutes" class="form-select form-select-sm w-auto" onchange="this.form.submit()">
+        @foreach (var m in AutoDiag.Models.HistoryViewModel.MinuteChoices)
+        {
+            <option value="@m" selected="@(m == Model.Minutes)">@Label(m)</option>
+        }
+    </select>
+    <noscript><button class="btn btn-sm btn-outline-secondary">Show</button></noscript>
+    <span class="small text-muted ms-auto">@Model.Readings.Count readings (newest first, up to @Model.Limit)</span>
+</form>
+
+@if (Model.BackendError != null)
+{
+    <div class="alert alert-danger"><strong>Backend not reachable.</strong> @Model.BackendError</div>
+}
+else if (Model.Readings.Count == 0)
+{
+    <div class="alert alert-info">No readings in the last @Label(Model.Minutes). Try a longer range, or start the simulator.</div>
+}
+else
+{
+    var r0 = Model.Readings;
+    <div class="stat-grid mb-3">
+        <div class="stat"><div class="stat-num">@r0.Max(r => r.CoolantTempC).ToString("0")°</div><div class="stat-lab">Max coolant</div></div>
+        <div class="stat"><div class="stat-num">@r0.Max(r => r.Rpm).ToString("0")</div><div class="stat-lab">Max RPM</div></div>
+        <div class="stat"><div class="stat-num">@r0.Average(r => r.SpeedKph).ToString("0")</div><div class="stat-lab">Avg km/h</div></div>
+        <div class="stat"><div class="stat-num">@r0.Min(r => r.FuelLevelPct).ToString("0")%</div><div class="stat-lab">Min fuel</div></div>
+    </div>
+
+    <div class="card-ish p-0 overflow-hidden">
+        <div class="table-responsive history-table">
+            <table class="table table-sm table-striped align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Time</th>
+                        <th class="text-end">RPM</th>
+                        <th class="text-end">km/h</th>
+                        <th class="text-end">Coolant °C</th>
+                        <th class="text-end">Load %</th>
+                        <th class="text-end">Throttle %</th>
+                        <th class="text-end">Fuel %</th>
+                        <th>Codes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var r in Model.Readings)
+                    {
+                        <tr>
+                            <td class="text-nowrap">@r.Timestamp.ToLocalTime().ToString("T")</td>
+                            <td class="text-end">@r.Rpm.ToString("0")</td>
+                            <td class="text-end">@r.SpeedKph.ToString("0")</td>
+                            <td class="text-end @(r.CoolantTempC >= 108 ? "text-danger fw-bold" : r.CoolantTempC >= 100 ? "text-warning fw-semibold" : "")">@r.CoolantTempC.ToString("0")</td>
+                            <td class="text-end">@r.EngineLoadPct.ToString("0")</td>
+                            <td class="text-end">@r.ThrottlePositionPct.ToString("0")</td>
+                            <td class="text-end @(r.FuelLevelPct < 12 ? "text-warning fw-semibold" : "")">@r.FuelLevelPct.ToString("0")</td>
+                            <td>@foreach (var c in r.Dtcs ?? new()) { <span class="dtc dtc-sm">@c</span> }</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

@@ -1,0 +1,73 @@
+@model AutoDiag.Models.FleetViewModel
+@{
+    ViewData["Title"] = "Vehicles";
+}
+
+<div class="page-head">
+    <h1 class="h3 mb-0">Vehicles</h1>
+    <span class="text-muted small">@Model.Vehicles.Count total</span>
+</div>
+
+@if (Model.BackendError != null)
+{
+    <div class="alert alert-danger">
+        <strong>Backend not reachable.</strong> @Model.BackendError
+        <div class="small mt-1">Expected at <code>@Model.BackendUrl</code>. Start it with <code>scripts\start-backend.bat</code>.</div>
+    </div>
+}
+else
+{
+    <div class="stat-grid mb-3">
+        <div class="stat stat-critical"><div class="stat-num">@Model.Count("CRITICAL")</div><div class="stat-lab">Critical</div></div>
+        <div class="stat stat-warning"><div class="stat-num">@Model.Count("WARNING")</div><div class="stat-lab">Warning</div></div>
+        <div class="stat stat-ok"><div class="stat-num">@Model.Count("OK")</div><div class="stat-lab">OK</div></div>
+        <div class="stat stat-off"><div class="stat-num">@(Model.Vehicles.Count - Model.Count("CRITICAL") - Model.Count("WARNING") - Model.Count("OK"))</div><div class="stat-lab">Offline / no data</div></div>
+    </div>
+
+    @if (Model.Vehicles.Count == 0)
+    {
+        <div class="alert alert-info">
+            No vehicles yet. A vehicle appears automatically the first time the ESP32 (or the simulator)
+            posts telemetry to <code>@Model.BackendUrl/api/v1/telemetry</code>.
+        </div>
+    }
+    else
+    {
+        <div class="card-ish p-0 overflow-hidden">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Vehicle</th>
+                            <th class="d-none d-md-table-cell">ID</th>
+                            <th>Status</th>
+                            <th class="d-none d-sm-table-cell">Last seen</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var v in Model.Vehicles)
+                        {
+                            <tr>
+                                <td>
+                                    <a class="fw-semibold text-decoration-none" asp-action="Details" asp-route-id="@v.VehicleId">@v.DisplayName</a>
+                                    @if (string.IsNullOrWhiteSpace(v.Make) && string.IsNullOrWhiteSpace(v.Model))
+                                    {
+                                        <a class="small d-block text-muted" asp-action="Edit" asp-route-id="@v.VehicleId">Add make &amp; model</a>
+                                    }
+                                </td>
+                                <td class="d-none d-md-table-cell"><code>@v.VehicleId</code></td>
+                                <td><span class="status-pill status-@v.Status.ToLowerInvariant()">@v.Status</span></td>
+                                <td class="d-none d-sm-table-cell small text-muted">@(v.LastSeen?.ToLocalTime().ToString("g") ?? "never")</td>
+                                <td class="text-end text-nowrap">
+                                    <a class="btn btn-sm btn-primary" asp-controller="Dashboard" asp-action="Index" asp-route-id="@v.VehicleId">Live</a>
+                                    <a class="btn btn-sm btn-outline-secondary" asp-action="Details" asp-route-id="@v.VehicleId">Details</a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+}

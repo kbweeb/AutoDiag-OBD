@@ -1,0 +1,1097 @@
+[
+  {
+    "code": "P0100",
+    "type": "dtc",
+    "title": "Mass Air Flow (MAF) circuit malfunction",
+    "system": "Fuel and air metering",
+    "severity": "MEDIUM",
+    "description": "The ECU sees a MAF sensor signal outside the expected range, so it cannot measure incoming air correctly.",
+    "symptoms": [
+      "Rough idle",
+      "Hesitation when accelerating",
+      "Poor fuel economy",
+      "Black smoke"
+    ],
+    "causes": [
+      "Dirty or contaminated MAF sensor",
+      "Damaged MAF wiring or connector",
+      "Air leak after the MAF sensor",
+      "Failed MAF sensor"
+    ],
+    "actions": [
+      "Inspect the air filter and intake ducting for leaks",
+      "Clean the MAF sensor with MAF-safe cleaner",
+      "Check the MAF connector and wiring",
+      "Replace the MAF sensor if readings stay out of range"
+    ],
+    "metrics": [
+      "engineLoadPct",
+      "rpm"
+    ]
+  },
+  {
+    "code": "P0101",
+    "type": "dtc",
+    "title": "MAF sensor range/performance",
+    "system": "Fuel and air metering",
+    "severity": "MEDIUM",
+    "description": "Airflow reported by the MAF sensor does not agree with what the ECU expects from RPM and throttle position.",
+    "symptoms": [
+      "Hesitation",
+      "Stalling",
+      "Poor fuel economy"
+    ],
+    "causes": [
+      "Dirty MAF sensor",
+      "Vacuum leak",
+      "Clogged air filter",
+      "Intake leak between MAF and throttle body"
+    ],
+    "actions": [
+      "Replace a clogged air filter",
+      "Clean the MAF sensor",
+      "Smoke-test the intake for vacuum leaks"
+    ],
+    "metrics": [
+      "engineLoadPct",
+      "throttlePositionPct"
+    ]
+  },
+  {
+    "code": "P0113",
+    "type": "dtc",
+    "title": "Intake air temperature sensor circuit high",
+    "system": "Fuel and air metering",
+    "severity": "LOW",
+    "description": "The intake air temperature (IAT) sensor reports an implausibly cold reading, usually an open circuit.",
+    "symptoms": [
+      "Usually none",
+      "Slight drop in fuel economy",
+      "Hard cold starts"
+    ],
+    "causes": [
+      "Disconnected IAT sensor",
+      "Open circuit in wiring",
+      "Failed IAT sensor"
+    ],
+    "actions": [
+      "Check the IAT connector (often part of the MAF)",
+      "Measure sensor resistance",
+      "Replace the sensor if faulty"
+    ],
+    "metrics": []
+  },
+  {
+    "code": "P0115",
+    "type": "dtc",
+    "title": "Engine coolant temperature sensor circuit malfunction",
+    "system": "Cooling",
+    "severity": "MEDIUM",
+    "description": "The coolant temperature sensor signal is missing or out of range, so temperature readings cannot be trusted.",
+    "symptoms": [
+      "Temperature gauge erratic or stuck",
+      "Radiator fan runs constantly",
+      "Hard starting",
+      "Poor fuel economy"
+    ],
+    "causes": [
+      "Failed coolant temperature sensor",
+      "Damaged wiring or connector",
+      "Low coolant exposing the sensor"
+    ],
+    "actions": [
+      "Check coolant level first",
+      "Inspect the sensor connector",
+      "Compare the live coolantTempC reading with an infrared thermometer",
+      "Replace the sensor if faulty"
+    ],
+    "metrics": [
+      "coolantTempC"
+    ]
+  },
+  {
+    "code": "P0117",
+    "type": "dtc",
+    "title": "Engine coolant temperature sensor circuit low",
+    "system": "Cooling",
+    "severity": "MEDIUM",
+    "description": "The coolant sensor reports a very high temperature signal, usually a short to ground.",
+    "symptoms": [
+      "Radiator fan always on",
+      "Rich running",
+      "Gauge reads hot"
+    ],
+    "causes": [
+      "Shorted coolant temperature sensor",
+      "Wiring shorted to ground"
+    ],
+    "actions": [
+      "Inspect wiring for chafing",
+      "Test the sensor resistance",
+      "Replace the sensor"
+    ],
+    "metrics": [
+      "coolantTempC"
+    ]
+  },
+  {
+    "code": "P0118",
+    "type": "dtc",
+    "title": "Engine coolant temperature sensor circuit high",
+    "system": "Cooling",
+    "severity": "HIGH",
+    "description": "The coolant sensor reports an implausibly cold reading, usually an open circuit. The ECU may not turn on the cooling fan.",
+    "symptoms": [
+      "Gauge reads cold",
+      "Cooling fan may not switch on",
+      "Risk of real overheating going unnoticed"
+    ],
+    "causes": [
+      "Unplugged or broken sensor connector",
+      "Open circuit in wiring",
+      "Failed coolant temperature sensor"
+    ],
+    "actions": [
+      "Watch the real engine temperature carefully until fixed",
+      "Reconnect or repair the sensor wiring",
+      "Replace the coolant temperature sensor"
+    ],
+    "metrics": [
+      "coolantTempC"
+    ]
+  },
+  {
+    "code": "P0128",
+    "type": "dtc",
+    "title": "Coolant thermostat below regulating temperature",
+    "system": "Cooling",
+    "severity": "LOW",
+    "description": "The engine takes too long to reach normal operating temperature, almost always a thermostat stuck open.",
+    "symptoms": [
+      "Heater blows lukewarm air",
+      "Temperature gauge stays low",
+      "Poor fuel economy"
+    ],
+    "causes": [
+      "Thermostat stuck open",
+      "Faulty coolant temperature sensor",
+      "Low coolant level"
+    ],
+    "actions": [
+      "Check coolant level",
+      "Replace the thermostat",
+      "Confirm coolantTempC reaches about 85-95 °C after 10-15 minutes of driving"
+    ],
+    "metrics": [
+      "coolantTempC"
+    ]
+  },
+  {
+    "code": "P0130",
+    "type": "dtc",
+    "title": "O2 sensor circuit malfunction (bank 1 sensor 1)",
+    "system": "Emissions",
+    "severity": "MEDIUM",
+    "description": "The upstream oxygen sensor signal is not switching normally, so fuel trim control is degraded.",
+    "symptoms": [
+      "Poor fuel economy",
+      "Failed emissions test",
+      "Rough running"
+    ],
+    "causes": [
+      "Failed oxygen sensor",
+      "Exhaust leak before the sensor",
+      "Damaged wiring or heater circuit"
+    ],
+    "actions": [
+      "Check for exhaust leaks",
+      "Inspect the O2 sensor wiring",
+      "Replace the upstream O2 sensor"
+    ],
+    "metrics": []
+  },
+  {
+    "code": "P0133",
+    "type": "dtc",
+    "title": "O2 sensor slow response (bank 1 sensor 1)",
+    "system": "Emissions",
+    "severity": "LOW",
+    "description": "The upstream oxygen sensor reacts too slowly to changes in the air-fuel mixture, a sign of an ageing sensor.",
+    "symptoms": [
+      "Reduced fuel economy",
+      "Slight hesitation"
+    ],
+    "causes": [
+      "Aged or contaminated O2 sensor",
+      "Exhaust leak",
+      "Engine oil or coolant contamination of the sensor"
+    ],
+    "actions": [
+      "Replace the O2 sensor",
+      "Check for oil burning or coolant loss that could contaminate the new sensor"
+    ],
+    "metrics": []
+  },
+  {
+    "code": "P0171",
+    "type": "dtc",
+    "title": "System too lean (bank 1)",
+    "system": "Fuel and air metering",
+    "severity": "MEDIUM",
+    "description": "The engine is getting too much air or too little fuel; the ECU has reached its limit adding fuel to compensate.",
+    "symptoms": [
+      "Rough idle",
+      "Hesitation or stumble",
+      "Misfires under load",
+      "Engine runs hotter"
+    ],
+    "causes": [
+      "Vacuum leak (hoses, intake gasket, PCV)",
+      "Dirty MAF sensor",
+      "Weak fuel pump or clogged fuel filter",
+      "Clogged fuel injectors",
+      "Exhaust leak before the O2 sensor"
+    ],
+    "actions": [
+      "Inspect vacuum hoses and the PCV valve",
+      "Clean the MAF sensor",
+      "Test fuel pressure",
+      "Smoke-test the intake"
+    ],
+    "metrics": [
+      "engineLoadPct",
+      "rpm"
+    ]
+  },
+  {
+    "code": "P0172",
+    "type": "dtc",
+    "title": "System too rich (bank 1)",
+    "system": "Fuel and air metering",
+    "severity": "MEDIUM",
+    "description": "The engine is getting too much fuel; the ECU has reached its limit removing fuel.",
+    "symptoms": [
+      "Black smoke",
+      "Fuel smell",
+      "Poor fuel economy",
+      "Fouled spark plugs"
+    ],
+    "causes": [
+      "Leaking fuel injector",
+      "Excessive fuel pressure",
+      "Dirty or faulty MAF sensor",
+      "Faulty coolant temperature sensor",
+      "Clogged air filter"
+    ],
+    "actions": [
+      "Replace a dirty air filter",
+      "Clean or test the MAF sensor",
+      "Check fuel pressure regulator",
+      "Check the coolant temperature reading is realistic"
+    ],
+    "metrics": [
+      "fuelLevelPct",
+      "coolantTempC"
+    ]
+  },
+  {
+    "code": "P0217",
+    "type": "dtc",
+    "title": "Engine over-temperature condition",
+    "system": "Cooling",
+    "severity": "CRITICAL",
+    "description": "The ECU has detected the engine running above its safe temperature limit.",
+    "symptoms": [
+      "Temperature gauge in the red",
+      "Steam from the bonnet",
+      "Loss of power",
+      "Coolant smell"
+    ],
+    "causes": [
+      "Low coolant or a leak",
+      "Failed radiator fan or fan relay",
+      "Stuck-closed thermostat",
+      "Failed water pump",
+      "Blocked radiator",
+      "Head gasket failure"
+    ],
+    "actions": [
+      "Stop driving and switch off the engine as soon as it is safe",
+      "Do not open the radiator cap while hot",
+      "Once cool, check coolant level and look for leaks",
+      "Check the radiator fan runs when the engine is hot",
+      "Have the cooling system pressure-tested"
+    ],
+    "metrics": [
+      "coolantTempC"
+    ]
+  },
+  {
+    "code": "P0219",
+    "type": "dtc",
+    "title": "Engine over-speed condition",
+    "system": "Engine",
+    "severity": "HIGH",
+    "description": "Engine speed exceeded the maximum allowed RPM.",
+    "symptoms": [
+      "Engine hits the rev limiter",
+      "Possible valve or bearing damage if repeated"
+    ],
+    "causes": [
+      "Over-revving while driving",
+      "Missed or forced downshift",
+      "Faulty crankshaft position sensor signal"
+    ],
+    "actions": [
+      "Avoid revving past the red line",
+      "Shift up earlier",
+      "If it happened without over-revving, test the crankshaft position sensor"
+    ],
+    "metrics": [
+      "rpm"
+    ]
+  },
+  {
+    "code": "P0300",
+    "type": "dtc",
+    "title": "Random/multiple cylinder misfire detected",
+    "system": "Ignition",
+    "severity": "CRITICAL",
+    "description": "Misfires are happening on more than one cylinder. Unburned fuel can overheat and destroy the catalytic converter.",
+    "symptoms": [
+      "Shaking or rough idle",
+      "Flashing check-engine light",
+      "Loss of power",
+      "Hesitation under load"
+    ],
+    "causes": [
+      "Worn spark plugs",
+      "Failing ignition coils",
+      "Vacuum leak",
+      "Low fuel pressure",
+      "Low compression"
+    ],
+    "actions": [
+      "Reduce load and avoid hard acceleration",
+      "Inspect and replace spark plugs",
+      "Test ignition coils",
+      "Check fuel pressure and for vacuum leaks",
+      "Do a compression test if misfires persist"
+    ],
+    "metrics": [
+      "rpm",
+      "engineLoadPct"
+    ]
+  },
+  {
+    "code": "P0301",
+    "type": "dtc",
+    "title": "Cylinder 1 misfire detected",
+    "system": "Ignition",
+    "severity": "CRITICAL",
+    "description": "Cylinder 1 is not firing properly. Unburned fuel reaching the exhaust can damage the catalytic converter.",
+    "symptoms": [
+      "Engine shake, especially at idle",
+      "Flashing check-engine light",
+      "Loss of power"
+    ],
+    "causes": [
+      "Worn or fouled spark plug in cylinder 1",
+      "Faulty ignition coil on cylinder 1",
+      "Clogged or failed fuel injector on cylinder 1",
+      "Vacuum leak near that cylinder",
+      "Low compression (valve or ring problem)"
+    ],
+    "actions": [
+      "Swap the cylinder 1 coil with a neighbouring cylinder and see if the misfire follows it",
+      "Inspect and replace the cylinder 1 spark plug",
+      "Check the injector connector and resistance",
+      "Do a compression test if the misfire stays"
+    ],
+    "metrics": [
+      "rpm",
+      "engineLoadPct"
+    ]
+  },
+  {
+    "code": "P0302",
+    "type": "dtc",
+    "title": "Cylinder 2 misfire detected",
+    "system": "Ignition",
+    "severity": "CRITICAL",
+    "description": "Cylinder 2 is not firing properly. Unburned fuel reaching the exhaust can damage the catalytic converter.",
+    "symptoms": [
+      "Engine shake, especially at idle",
+      "Flashing check-engine light",
+      "Loss of power"
+    ],
+    "causes": [
+      "Worn or fouled spark plug in cylinder 2",
+      "Faulty ignition coil on cylinder 2",
+      "Clogged or failed fuel injector on cylinder 2",
+      "Vacuum leak near that cylinder",
+      "Low compression (valve or ring problem)"
+    ],
+    "actions": [
+      "Swap the cylinder 2 coil with a neighbouring cylinder and see if the misfire follows it",
+      "Inspect and replace the cylinder 2 spark plug",
+      "Check the injector connector and resistance",
+      "Do a compression test if the misfire stays"
+    ],
+    "metrics": [
+      "rpm",
+      "engineLoadPct"
+    ]
+  },
+  {
+    "code": "P0303",
+    "type": "dtc",
+    "title": "Cylinder 3 misfire detected",
+    "system": "Ignition",
+    "severity": "CRITICAL",
+    "description": "Cylinder 3 is not firing properly. Unburned fuel reaching the exhaust can damage the catalytic converter.",
+    "symptoms": [
+      "Engine shake, especially at idle",
+      "Flashing check-engine light",
+      "Loss of power"
+    ],
+    "causes": [
+      "Worn or fouled spark plug in cylinder 3",
+      "Faulty ignition coil on cylinder 3",
+      "Clogged or failed fuel injector on cylinder 3",
+      "Vacuum leak near that cylinder",
+      "Low compression (valve or ring problem)"
+    ],
+    "actions": [
+      "Swap the cylinder 3 coil with a neighbouring cylinder and see if the misfire follows it",
+      "Inspect and replace the cylinder 3 spark plug",
+      "Check the injector connector and resistance",
+      "Do a compression test if the misfire stays"
+    ],
+    "metrics": [
+      "rpm",
+      "engineLoadPct"
+    ]
+  },
+  {
+    "code": "P0304",
+    "type": "dtc",
+    "title": "Cylinder 4 misfire detected",
+    "system": "Ignition",
+    "severity": "CRITICAL",
+    "description": "Cylinder 4 is not firing properly. Unburned fuel reaching the exhaust can damage the catalytic converter.",
+    "symptoms": [
+      "Engine shake, especially at idle",
+      "Flashing check-engine light",
+      "Loss of power"
+    ],
+    "causes": [
+      "Worn or fouled spark plug in cylinder 4",
+      "Faulty ignition coil on cylinder 4",
+      "Clogged or failed fuel injector on cylinder 4",
+      "Vacuum leak near that cylinder",
+      "Low compression (valve or ring problem)"
+    ],
+    "actions": [
+      "Swap the cylinder 4 coil with a neighbouring cylinder and see if the misfire follows it",
+      "Inspect and replace the cylinder 4 spark plug",
+      "Check the injector connector and resistance",
+      "Do a compression test if the misfire stays"
+    ],
+    "metrics": [
+      "rpm",
+      "engineLoadPct"
+    ]
+  },
+  {
+    "code": "P0305",
+    "type": "dtc",
+    "title": "Cylinder 5 misfire detected",
+    "system": "Ignition",
+    "severity": "CRITICAL",
+    "description": "Cylinder 5 is not firing properly. Unburned fuel reaching the exhaust can damage the catalytic converter.",
+    "symptoms": [
+      "Engine shake, especially at idle",
+      "Flashing check-engine light",
+      "Loss of power"
+    ],
+    "causes": [
+      "Worn or fouled spark plug in cylinder 5",
+      "Faulty ignition coil on cylinder 5",
+      "Clogged or failed fuel injector on cylinder 5",
+      "Vacuum leak near that cylinder",
+      "Low compression (valve or ring problem)"
+    ],
+    "actions": [
+      "Swap the cylinder 5 coil with a neighbouring cylinder and see if the misfire follows it",
+      "Inspect and replace the cylinder 5 spark plug",
+      "Check the injector connector and resistance",
+      "Do a compression test if the misfire stays"
+    ],
+    "metrics": [
+      "rpm",
+      "engineLoadPct"
+    ]
+  },
+  {
+    "code": "P0306",
+    "type": "dtc",
+    "title": "Cylinder 6 misfire detected",
+    "system": "Ignition",
+    "severity": "CRITICAL",
+    "description": "Cylinder 6 is not firing properly. Unburned fuel reaching the exhaust can damage the catalytic converter.",
+    "symptoms": [
+      "Engine shake, especially at idle",
+      "Flashing check-engine light",
+      "Loss of power"
+    ],
+    "causes": [
+      "Worn or fouled spark plug in cylinder 6",
+      "Faulty ignition coil on cylinder 6",
+      "Clogged or failed fuel injector on cylinder 6",
+      "Vacuum leak near that cylinder",
+      "Low compression (valve or ring problem)"
+    ],
+    "actions": [
+      "Swap the cylinder 6 coil with a neighbouring cylinder and see if the misfire follows it",
+      "Inspect and replace the cylinder 6 spark plug",
+      "Check the injector connector and resistance",
+      "Do a compression test if the misfire stays"
+    ],
+    "metrics": [
+      "rpm",
+      "engineLoadPct"
+    ]
+  },
+  {
+    "code": "P0325",
+    "type": "dtc",
+    "title": "Knock sensor 1 circuit malfunction",
+    "system": "Ignition",
+    "severity": "MEDIUM",
+    "description": "The knock sensor signal is missing, so the ECU retards timing to protect the engine.",
+    "symptoms": [
+      "Reduced power",
+      "Worse fuel economy",
+      "Possible pinging"
+    ],
+    "causes": [
+      "Failed knock sensor",
+      "Damaged wiring",
+      "Loose sensor mounting"
+    ],
+    "actions": [
+      "Inspect wiring and connector",
+      "Check the sensor torque",
+      "Replace the knock sensor"
+    ],
+    "metrics": []
+  },
+  {
+    "code": "P0335",
+    "type": "dtc",
+    "title": "Crankshaft position sensor A circuit malfunction",
+    "system": "Ignition",
+    "severity": "HIGH",
+    "description": "The ECU is not receiving a valid crankshaft position signal; the engine may stall or fail to start.",
+    "symptoms": [
+      "Engine cranks but won't start",
+      "Intermittent stalling",
+      "Erratic tachometer"
+    ],
+    "causes": [
+      "Failed crankshaft position sensor",
+      "Damaged reluctor ring",
+      "Wiring fault"
+    ],
+    "actions": [
+      "Check the sensor connector and wiring",
+      "Replace the crankshaft position sensor",
+      "Inspect the reluctor ring"
+    ],
+    "metrics": [
+      "rpm"
+    ]
+  },
+  {
+    "code": "P0340",
+    "type": "dtc",
+    "title": "Camshaft position sensor circuit malfunction",
+    "system": "Ignition",
+    "severity": "HIGH",
+    "description": "No valid camshaft position signal; the ECU cannot time fuel injection correctly.",
+    "symptoms": [
+      "Hard starting",
+      "Stalling",
+      "Reduced power"
+    ],
+    "causes": [
+      "Failed camshaft position sensor",
+      "Wiring fault",
+      "Timing belt or chain stretched or slipped"
+    ],
+    "actions": [
+      "Check wiring",
+      "Replace the camshaft sensor",
+      "Verify timing belt/chain alignment"
+    ],
+    "metrics": []
+  },
+  {
+    "code": "P0401",
+    "type": "dtc",
+    "title": "EGR flow insufficient",
+    "system": "Emissions",
+    "severity": "MEDIUM",
+    "description": "Not enough exhaust gas is being recirculated, which raises combustion temperatures and NOx emissions.",
+    "symptoms": [
+      "Pinging under load",
+      "Failed emissions test"
+    ],
+    "causes": [
+      "Carbon-clogged EGR valve or passages",
+      "Failed EGR valve",
+      "Vacuum supply problem"
+    ],
+    "actions": [
+      "Clean the EGR valve and passages",
+      "Test the EGR valve operation",
+      "Check vacuum lines"
+    ],
+    "metrics": []
+  },
+  {
+    "code": "P0420",
+    "type": "dtc",
+    "title": "Catalyst system efficiency below threshold (bank 1)",
+    "system": "Emissions",
+    "severity": "MEDIUM",
+    "description": "The catalytic converter is no longer cleaning the exhaust well enough, based on the downstream O2 sensor.",
+    "symptoms": [
+      "Usually none at first",
+      "Failed emissions test",
+      "Rotten-egg smell",
+      "Reduced power if badly blocked"
+    ],
+    "causes": [
+      "Worn-out catalytic converter",
+      "Faulty downstream O2 sensor",
+      "Exhaust leak",
+      "Damage from earlier misfires or rich running"
+    ],
+    "actions": [
+      "Fix any misfire or fuel trim codes first",
+      "Check for exhaust leaks",
+      "Test the downstream O2 sensor",
+      "Replace the catalytic converter if confirmed"
+    ],
+    "metrics": []
+  },
+  {
+    "code": "P0442",
+    "type": "dtc",
+    "title": "EVAP system small leak detected",
+    "system": "Emissions",
+    "severity": "LOW",
+    "description": "A small leak was found in the fuel vapour (EVAP) system.",
+    "symptoms": [
+      "Faint fuel smell",
+      "Usually no drivability issues"
+    ],
+    "causes": [
+      "Loose or worn fuel cap seal",
+      "Cracked EVAP hose",
+      "Leaking purge or vent valve"
+    ],
+    "actions": [
+      "Tighten or replace the fuel cap",
+      "Inspect EVAP hoses",
+      "Have a smoke test done on the EVAP system"
+    ],
+    "metrics": [
+      "fuelLevelPct"
+    ]
+  },
+  {
+    "code": "P0455",
+    "type": "dtc",
+    "title": "EVAP system large leak detected",
+    "system": "Emissions",
+    "severity": "LOW",
+    "description": "A large leak was found in the fuel vapour system, very often a missing or loose fuel cap.",
+    "symptoms": [
+      "Fuel smell",
+      "Check-engine light after refuelling"
+    ],
+    "causes": [
+      "Fuel cap missing or not tightened",
+      "Disconnected EVAP hose",
+      "Failed purge valve"
+    ],
+    "actions": [
+      "Check the fuel cap is fitted and clicks",
+      "Inspect EVAP hoses and the charcoal canister"
+    ],
+    "metrics": [
+      "fuelLevelPct"
+    ]
+  },
+  {
+    "code": "P0480",
+    "type": "dtc",
+    "title": "Cooling fan 1 control circuit malfunction",
+    "system": "Cooling",
+    "severity": "HIGH",
+    "description": "The ECU commands the radiator fan but sees a fault in its control circuit, so the fan may not run. The engine overheats in traffic and at idle while staying normal at speed.",
+    "symptoms": [
+      "Temperature rises at idle or in traffic",
+      "Fan does not spin when the engine is hot",
+      "Air conditioning weak at idle"
+    ],
+    "causes": [
+      "Failed fan relay or blown fuse",
+      "Burnt-out fan motor",
+      "Damaged wiring or connector"
+    ],
+    "actions": [
+      "Avoid long idling until fixed",
+      "Check the fan fuse and relay",
+      "Test the fan motor with direct power",
+      "Repair wiring or replace the fan motor"
+    ],
+    "metrics": [
+      "coolantTempC"
+    ]
+  },
+  {
+    "code": "P0500",
+    "type": "dtc",
+    "title": "Vehicle speed sensor malfunction",
+    "system": "Transmission",
+    "severity": "MEDIUM",
+    "description": "The ECU is not receiving a valid vehicle speed signal.",
+    "symptoms": [
+      "Speedometer not working",
+      "Harsh or erratic shifting",
+      "ABS or traction light on"
+    ],
+    "causes": [
+      "Failed vehicle speed sensor",
+      "Wiring fault",
+      "Damaged sensor gear"
+    ],
+    "actions": [
+      "Compare speedKph with GPS speed",
+      "Inspect wiring",
+      "Replace the speed sensor"
+    ],
+    "metrics": [
+      "speedKph"
+    ]
+  },
+  {
+    "code": "P0505",
+    "type": "dtc",
+    "title": "Idle air control system malfunction",
+    "system": "Fuel and air metering",
+    "severity": "MEDIUM",
+    "description": "The ECU cannot hold the target idle speed.",
+    "symptoms": [
+      "Idle too high or too low",
+      "Stalling when coming to a stop",
+      "Surging idle"
+    ],
+    "causes": [
+      "Dirty throttle body or idle air control valve",
+      "Vacuum leak",
+      "Failed idle control valve"
+    ],
+    "actions": [
+      "Clean the throttle body",
+      "Check for vacuum leaks",
+      "Perform an idle relearn"
+    ],
+    "metrics": [
+      "rpm",
+      "throttlePositionPct"
+    ]
+  },
+  {
+    "code": "P0506",
+    "type": "dtc",
+    "title": "Idle RPM lower than expected",
+    "system": "Fuel and air metering",
+    "severity": "MEDIUM",
+    "description": "The engine idles below the target speed.",
+    "symptoms": [
+      "Rough idle",
+      "Stalling",
+      "Vibration at stops"
+    ],
+    "causes": [
+      "Dirty throttle body",
+      "Restricted air intake",
+      "Faulty idle control valve"
+    ],
+    "actions": [
+      "Clean the throttle body",
+      "Replace a clogged air filter",
+      "Perform an idle relearn"
+    ],
+    "metrics": [
+      "rpm"
+    ]
+  },
+  {
+    "code": "P0507",
+    "type": "dtc",
+    "title": "Idle RPM higher than expected",
+    "system": "Fuel and air metering",
+    "severity": "LOW",
+    "description": "The engine idles above the target speed.",
+    "symptoms": [
+      "High idle",
+      "Car creeps forward in gear"
+    ],
+    "causes": [
+      "Vacuum leak",
+      "Sticking throttle",
+      "Faulty idle control valve"
+    ],
+    "actions": [
+      "Check for vacuum leaks",
+      "Clean the throttle body",
+      "Perform an idle relearn"
+    ],
+    "metrics": [
+      "rpm",
+      "throttlePositionPct"
+    ]
+  },
+  {
+    "code": "P0520",
+    "type": "dtc",
+    "title": "Engine oil pressure sensor circuit malfunction",
+    "system": "Lubrication",
+    "severity": "HIGH",
+    "description": "The oil pressure sensor signal is invalid, so low oil pressure might not be detected.",
+    "symptoms": [
+      "Oil warning light flickering or stuck on",
+      "Erratic oil gauge"
+    ],
+    "causes": [
+      "Failed oil pressure sensor",
+      "Wiring fault",
+      "Genuinely low oil pressure"
+    ],
+    "actions": [
+      "Check the oil level immediately",
+      "Have actual oil pressure measured with a mechanical gauge",
+      "Replace the sensor if pressure is normal"
+    ],
+    "metrics": []
+  },
+  {
+    "code": "P0524",
+    "type": "dtc",
+    "title": "Engine oil pressure too low",
+    "system": "Lubrication",
+    "severity": "CRITICAL",
+    "description": "The engine oil pressure is below a safe level. Running like this can destroy the engine within minutes.",
+    "symptoms": [
+      "Oil warning light on",
+      "Ticking or knocking noise"
+    ],
+    "causes": [
+      "Low oil level",
+      "Wrong oil viscosity",
+      "Worn oil pump",
+      "Clogged oil pickup",
+      "Worn engine bearings"
+    ],
+    "actions": [
+      "Stop the engine as soon as it is safe",
+      "Check the oil level and top up",
+      "Do not drive until oil pressure is confirmed normal"
+    ],
+    "metrics": []
+  },
+  {
+    "code": "P0562",
+    "type": "dtc",
+    "title": "System voltage low",
+    "system": "Electrical",
+    "severity": "MEDIUM",
+    "description": "Battery/charging voltage seen by the ECU is too low.",
+    "symptoms": [
+      "Dim lights",
+      "Hard starting",
+      "Multiple warning lights",
+      "Electrical glitches"
+    ],
+    "causes": [
+      "Weak battery",
+      "Failing alternator",
+      "Loose or corroded battery terminals",
+      "Slipping alternator belt"
+    ],
+    "actions": [
+      "Clean and tighten battery terminals",
+      "Test the battery",
+      "Measure charging voltage (about 13.8-14.5 V with the engine running)"
+    ],
+    "metrics": []
+  },
+  {
+    "code": "P0606",
+    "type": "dtc",
+    "title": "ECU processor fault",
+    "system": "Electrical",
+    "severity": "HIGH",
+    "description": "The engine control module has detected an internal fault.",
+    "symptoms": [
+      "Stalling",
+      "No start",
+      "Erratic behaviour"
+    ],
+    "causes": [
+      "Internal ECU failure",
+      "Poor ECU ground or supply voltage",
+      "Water damage"
+    ],
+    "actions": [
+      "Check ECU grounds and battery voltage",
+      "Check for software updates from the dealer",
+      "Replace or reprogram the ECU"
+    ],
+    "metrics": []
+  },
+  {
+    "code": "P0700",
+    "type": "dtc",
+    "title": "Transmission control system malfunction",
+    "system": "Transmission",
+    "severity": "MEDIUM",
+    "description": "The transmission control module has stored its own fault code; read the TCM for details.",
+    "symptoms": [
+      "Harsh or delayed shifts",
+      "Stuck in one gear (limp mode)"
+    ],
+    "causes": [
+      "Any transmission fault (solenoids, sensors, fluid)"
+    ],
+    "actions": [
+      "Check the transmission fluid level and condition",
+      "Read the transmission module codes with a full scanner"
+    ],
+    "metrics": []
+  },
+  {
+    "code": "SYM-OVERHEAT",
+    "type": "symptom",
+    "title": "Engine running hot (high coolant temperature)",
+    "system": "Symptom",
+    "severity": "HIGH",
+    "description": "Coolant temperature above about 100 °C means the cooling system cannot remove heat fast enough. Above about 108 °C there is a real risk of head gasket or engine damage.",
+    "symptoms": [
+      "Temperature gauge climbing",
+      "Fan running loudly",
+      "Steam or coolant smell",
+      "Heater blowing cold (low coolant)"
+    ],
+    "causes": [
+      "Low coolant level or leak",
+      "Radiator fan not working",
+      "Thermostat stuck closed",
+      "Water pump failure",
+      "Blocked radiator",
+      "Long idling in hot weather with weak fan"
+    ],
+    "actions": [
+      "Pull over safely and let the engine idle with the heater on full, or switch off if the temperature keeps rising",
+      "Never open the radiator cap while hot",
+      "When cool, check coolant level and for leaks under the car",
+      "Check the radiator fan switches on"
+    ],
+    "metrics": [
+      "coolantTempC"
+    ]
+  },
+  {
+    "code": "SYM-HIGHRPM",
+    "type": "symptom",
+    "title": "Sustained high engine speed",
+    "system": "Symptom",
+    "severity": "MEDIUM",
+    "description": "Running for long periods near the red line increases wear and fuel use, and can point to slipping clutch or transmission.",
+    "symptoms": [
+      "Engine loud",
+      "High fuel consumption",
+      "RPM rises without matching speed (slipping)"
+    ],
+    "causes": [
+      "Driving in too low a gear",
+      "Slipping clutch (manual)",
+      "Slipping automatic transmission",
+      "Torque converter problem"
+    ],
+    "actions": [
+      "Shift to a higher gear",
+      "Compare rpm against speedKph; high rpm with low speed suggests slipping",
+      "Have the clutch or transmission inspected if slipping is suspected"
+    ],
+    "metrics": [
+      "rpm",
+      "speedKph"
+    ]
+  },
+  {
+    "code": "SYM-LOWFUEL",
+    "type": "symptom",
+    "title": "Low fuel level",
+    "system": "Symptom",
+    "severity": "LOW",
+    "description": "Running the tank very low can starve the fuel pump of cooling and pull sediment into the fuel system.",
+    "symptoms": [
+      "Fuel warning light",
+      "Fuel gauge near empty"
+    ],
+    "causes": [
+      "Tank needs refuelling"
+    ],
+    "actions": [
+      "Refuel soon",
+      "Avoid regularly running below a quarter tank"
+    ],
+    "metrics": [
+      "fuelLevelPct"
+    ]
+  },
+  {
+    "code": "SYM-HIGHLOAD",
+    "type": "symptom",
+    "title": "High engine load at low speed",
+    "system": "Symptom",
+    "severity": "LOW",
+    "description": "High calculated load with low speed and throttle can mean the engine is working harder than it should.",
+    "symptoms": [
+      "Sluggish acceleration",
+      "Higher fuel consumption"
+    ],
+    "causes": [
+      "Heavy load or towing",
+      "Dragging brakes",
+      "Restricted exhaust (clogged catalytic converter)",
+      "Air conditioning load at idle"
+    ],
+    "actions": [
+      "Check that brakes are not dragging",
+      "Look for a P0420 or exhaust restriction",
+      "Compare load with the A/C off"
+    ],
+    "metrics": [
+      "engineLoadPct",
+      "speedKph"
+    ]
+  }
+]
