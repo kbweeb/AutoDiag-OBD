@@ -14,7 +14,9 @@ EMBEDDER = os.getenv("AUTODIAG_EMBEDDER", "auto").lower()
 RETRIEVER_DIR = Path(os.getenv("AUTODIAG_RETRIEVER_DIR", BASE_DIR / "models" / "retriever"))
 WRITER_DIR = Path(os.getenv("AUTODIAG_WRITER_DIR", BASE_DIR / "models" / "writer"))
 WRITER_ENABLED = os.getenv("AUTODIAG_WRITER", "on").lower() not in ("off", "0", "false")
-WRITER_BUDGET_S = float(os.getenv("AUTODIAG_WRITER_BUDGET_S", "240"))  # per write-up, then give up
+# URL of the separate writer service (app/writer_service.py). Set on Render; empty = run the writer in-process.
+WRITER_URL = os.getenv("AUTODIAG_WRITER_URL", "").strip()
+WRITER_BUDGET_S = float(os.getenv("AUTODIAG_WRITER_BUDGET_S", "420"))  # per write-up, then give up
 ORT_THREADS = int(os.getenv("AUTODIAG_ORT_THREADS", "1"))
 
 TOP_K = int(os.getenv("AUTODIAG_TOP_K", "4"))

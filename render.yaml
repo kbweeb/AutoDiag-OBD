@@ -1,7 +1,8 @@
 # AutoDiag on Render, free plan only. One Blueprint creates everything:
 #   autodiag-dashboard  (ASP.NET Core)   -> the page you open on your phone
 #   autodiag-backend    (Spring Boot)    -> REST API the ESP32 / simulator posts to
-#   autodiag-ai         (FastAPI + ONNX) -> trained diagnosis models + fine-tuned RAG retriever and writer
+#   autodiag-ai         (FastAPI + ONNX) -> trained diagnosis models + fine-tuned RAG retriever
+#   autodiag-writer     (FastAPI + ONNX) -> fine-tuned answer writer (needs its own 512 MB instance)
 #   autodiag-db         (PostgreSQL)     -> free database (Render deletes free databases after 30 days)
 # Free services sleep after 15 minutes without traffic; the first request after that wakes them (about a minute each).
 services:
@@ -15,8 +16,23 @@ services:
     healthCheckPath: /health
     autoDeploy: true
     envVars:
+      - key: AUTODIAG_WRITER_URL       # public URL of autodiag-writer
+        sync: false
+
+  - type: web
+    name: autodiag-writer
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerContext: ./ai-service
+    dockerfilePath: ./ai-service/Dockerfile
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: APP_MODULE
+        value: app.writer_service:app
       - key: AUTODIAG_WRITER_BUDGET_S
-        value: "240"
+        value: "420"
       - key: AUTODIAG_ORT_THREADS
         value: "1"
 

@@ -17,7 +17,7 @@ window.autodiagWriteup = function (el, writeupId) {
                 <p class="mb-0">${esc(w.text)}</p>`;
         } else if (w && (w.status === "rejected" || w.status === "failed")) {
             el.innerHTML = `<div class="small text-muted mt-2">AI write-up not shown: ${esc(w.reason || w.status)}. The explanation above stands.</div>`;
-        } else if (secs > 360) {
+        } else if (secs > 540) {
             el.innerHTML = '<div class="small text-muted mt-2">AI write-up is taking too long; the explanation above stands.</div>';
         } else {
             el.innerHTML = `<div class="small text-muted mt-2">AI writer (fine-tuned model) is drafting its explanation… ${secs} s</div>`;

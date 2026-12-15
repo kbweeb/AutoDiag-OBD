@@ -8,4 +8,9 @@ RUN pip install -r requirements-deploy.txt
 COPY app app
 COPY data data
 COPY models models
-CMD ["sh", "-c", "exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --workers 1"]
+# the writer model is stored in parts (GitHub's 100 MB file limit)
+RUN if ls models/writer/model.onnx.part* >/dev/null 2>&1; then \
+      cat models/writer/model.onnx.part* > models/writer/model.onnx && rm models/writer/model.onnx.part*; fi
+# APP_MODULE=app.writer_service:app runs the answer writer on its own (see render.yaml)
+ENV APP_MODULE=app.main:app
+CMD ["sh", "-c", "exec uvicorn ${APP_MODULE} --host 0.0.0.0 --port ${PORT:-8000} --workers 1"]

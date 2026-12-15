@@ -153,6 +153,42 @@ each counting 20× a simulated car (`--real-weight`). Restart the AI service to 
 | `GET /api/v1/training/cases` | training export (`?includeUnfixed=true` for all outcomes) |
 | `GET /api/v1/training/stats` | repairs collected and how often the AI agreed |
 
+## RAG with fine-tuned models
+On top of the knowledge base and the trained diagnosis model, the AI service does retrieval-augmented generation with
+two small models fine-tuned on the project's own data. Both run with onnxruntime on the CPU, with no PyTorch and no
+outside AI services.
+
+| | Base model | Fine-tuned on | Deployed size |
+|---|---|---|---|
+| Retriever (`app/rag/retriever.py`) | all-MiniLM-L6-v2 (22M) | 1,805 question → passage pairs | 23 MB int8 ONNX |
+| Writer (`app/rag/writer.py`) | SmolLM2-135M-Instruct | 4,000 simulated diagnoses → explanations | 137 MB int8 ONNX |
+
+- **Passages** (`app/rag/corpus.py`): the 41 fault-code/symptom entries, the 22 root causes and the parts an incident can damage, 106 in all.
+- **Retriever:** on 432 held-out questions, recall@1 rose from 0.26 (old hashing search) to 0.79, and recall@3 to 0.92. A query takes about 6 ms. Results are in `models/retriever/metrics.json`.
+- **Writer:** reads the findings plus the three retrieved passages and writes the explanation. It runs in the background:
+  `/diagnose` answers at once with the rule-based explanation and a `writeupId`, and the dashboard polls
+  `GET /api/v1/writeups/{id}` until the write-up is ready. A **grounding check** rejects any write-up that mentions a number or
+  fault code that is not in the findings, and the rule-based explanation then stands. On held-out cars about 85% pass, at about 7 s each on
+  one laptop CPU thread. On Render's free plan (0.1 CPU), expect 1–3 minutes.
+
+Retrain both (needs an NVIDIA GPU; about 20 minutes):
+```bat
+cd ai-service
+py -3.12 -m venv training\.venv
+training\.venv\Scripts\pip install torch --index-url https://download.pytorch.org/whl/cu124
+training\.venv\Scripts\pip install transformers sentence-transformers datasets accelerate "optimum[onnxruntime]" onnx pytest scikit-learn==1.9.1
+training\.venv\Scripts\python -m training.make_data --cars 4000
+training\.venv\Scripts\python -m training.train_retriever
+training\.venv\Scripts\python -m training.train_writer
+```
+The writer model is committed as `models/writer/model.onnx.part*` (GitHub's 100 MB file limit). The service and the
+Docker build join the parts.
+
+## Live on Render (free plan)
+`render.yaml` is a Render Blueprint for five free resources: dashboard, backend, AI service, answer writer (it needs a
+512 MB instance to itself) and PostgreSQL. Free services sleep after 15 minutes without traffic, so the first visit after
+that takes a minute or two. Render deletes free databases after 30 days.
+
 ## Tests
 ```bat
 cd backend && mvnw.cmd test -Dtest=HealthServiceTest     :: rule engine (no database needed)

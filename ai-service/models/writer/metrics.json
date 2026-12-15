@@ -1,0 +1,36 @@
+{
+  "base": "HuggingFaceTB/SmolLM2-135M-Instruct",
+  "version": "smollm2-135m-autodiag-20261215",
+  "trainExamples": 4000,
+  "epochs": 2,
+  "trainSeconds": 751.0,
+  "sizeMB": 136.6,
+  "eval": {
+    "cars": 60,
+    "finished": 0.567,
+    "passedGroundingCheck": 0.483,
+    "similarityToReference": 0.925,
+    "usedRetrievedPassage": 0.981
+  },
+  "speed1Thread": {
+    "secondsPerAnswer": 7.29,
+    "tokensPerSecond": 28.1
+  },
+  "samples": [
+    {
+      "generated": "Most likely cause: Oxygen sensor ageing (very likely, 98%). The upstream oxygen sensor responds slowly, so the ECU's fuel corrections lag. Fuel economy and emissions get worse, and the catalytic converter works harder. What the data shows: P0133 (O2 sensor slow response (bank 1 sensor 1)) reported on 12 of the last 30 days, first seen 23 days ago, not active now (it may have been cleared). P0130 (O2 sensor circuit malfunction (bank 1 sensor 1)) reported on 2 of the last 30 days, first seen 21 days ago, not active now (it may have been cleared). It most likely started around 2026-10-07 (about 51 days ago). This is unlikely to leave you stranded, but it will get worse and cost more if left. Biggest risk in the next 30 days: fails an emissions / roadworthiness test (14%). This usually comes from normal sensor ageing or contamination from oil or coolant burning. It is a minor issue; have it fixed at the",
+      "reference": "Most likely cause: Oxygen sensor ageing (very likely, 98%). The upstream oxygen sensor responds slowly, so the ECU's fuel corrections lag. Fuel economy and emissions get worse, and the catalytic converter works harder. What the data shows: P0133 (O2 sensor slow response (bank 1 sensor 1)) reported on 12 of the last 30 days, first seen 23 days ago, not active now (it may have been cleared). P0130 (O2 sensor circuit malfunction (bank 1 sensor 1)) reported on 2 of the last 30 days, first seen 21 days ago, not active now (it may have been cleared). It most likely started around 2026-10-07 (about 51 days ago). This is unlikely to leave you stranded, but it will get worse and cost more if left. Biggest risk in the next 30 days: fails an emissions / roadworthiness test (14%). This usually comes from normal sensor ageing or contamination from oil or coolant burning. It is a minor issue; have it fixed at the next service.",
+      "grounded": false
+    },
+    {
+      "generated": "No fault codes or abnormal readings found for Toyota Corolla 2012. Everything the adapter reports is within normal range. The trained model also checked 50 days of history and found no developing fault.",
+      "reference": "No fault codes or abnormal readings found for Toyota Corolla 2012. Everything the adapter reports is within normal range. The trained model also checked 50 days of history and found no developing fault.",
+      "grounded": true
+    },
+    {
+      "generated": "Most likely cause: Worn spark plugs (very likely, 98%). The spark plugs are worn, so the gap is too wide and the spark weakens. Misfires come and go on different cylinders, mostly under load or at idle, and get slowly worse. What the data shows: Idle roughness (rpm variation at idle) is 26 rpm on recent drives (a healthy engine sits around 14 rpm), up from 21 rpm two or more weeks ago. P0300 (Random/multiple cylinder misfire detected) reported on 11 of the last 30 days, first seen 55 days ago, not active now (it may have been cleared). It started before the recorded history (more than 59 days ago); the model estimates about 151 days ago. If it is not fixed, expect it to reach the point where misfires become frequent in about 10 weeks. Biggest risk in the next 30 days: misfires spread or get worse (39%). This usually comes from plugs past their service interval or carbon or oil fouling. Get this checked soon, before any long",
+      "reference": "Most likely cause: Worn spark plugs (very likely, 98%). The spark plugs are worn, so the gap is too wide and the spark weakens. Misfires come and go on different cylinders, mostly under load or at idle, and get slowly worse. What the data shows: Idle roughness (rpm variation at idle) is 26 rpm on recent drives (a healthy engine sits around 14 rpm), up from 21 rpm two or more weeks ago. P0300 (Random/multiple cylinder misfire detected) reported on 11 of the last 30 days, first seen 55 days ago, not active now (it may have been cleared). It started before the recorded history (more than 59 days ago); the model estimates about 151 days ago. If it is not fixed, expect it to reach the point where misfires become frequent in about 10 weeks. Biggest risk in the next 30 days: misfires spread or get worse (39%). This usually comes from plugs past their service interval or carbon or oil fouling. Get this checked soon, before any long trip.",
+      "grounded": false
+    }
+  ]
+}

@@ -56,3 +56,6 @@ ai-service/training/.venv/
 /*.docx
 /*.xlsx
 /*.pdf
+
+# fine-tuned writer: committed as model.onnx.part* (GitHub 100 MB limit), joined at build/start
+ai-service/models/writer/model.onnx

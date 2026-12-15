@@ -108,7 +108,7 @@ def main():
     sims, secs, toks, samples = [], [], [], []
     for r in rows:
         t = time.perf_counter()
-        text, n, fin = w.generate(r["prompt"], max_new_tokens=240)
+        text, n, fin = w.generate(r["prompt"], max_new_tokens=420)
         secs.append(time.perf_counter() - t)
         toks.append(n)
         finished += fin

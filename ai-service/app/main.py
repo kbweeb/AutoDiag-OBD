@@ -38,8 +38,12 @@ async def lifespan(app: FastAPI):
     state["embedder"] = "fine-tuned onnx" if retriever is not None else (
         "hashing" if config.EMBEDDER == "auto" else config.EMBEDDER)
     state["retriever"] = retriever
-    state["writer"] = rag_writer.load(config.WRITER_DIR, config.WRITER_BUDGET_S, config.ORT_THREADS) \
-        if config.WRITER_ENABLED and retriever is not None else None
+    if not config.WRITER_ENABLED or retriever is None:
+        state["writer"] = None
+    elif config.WRITER_URL:
+        state["writer"] = rag_writer.RemoteWriter(config.WRITER_URL)
+    else:
+        state["writer"] = rag_writer.load(config.WRITER_DIR, config.WRITER_BUDGET_S, config.ORT_THREADS)
     state["predictor"] = Predictor.load(config.MODEL_FILE)
     state["modelMtime"] = config.MODEL_FILE.stat().st_mtime if config.MODEL_FILE.exists() else 0.0
     state["engine"] = DiagnosisEngine(kb, state["predictor"], retriever, state["writer"])
