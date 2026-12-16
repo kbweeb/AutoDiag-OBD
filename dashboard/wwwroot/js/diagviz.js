@@ -34,9 +34,10 @@
     };
     const icon = (name, cls = "") => `<svg class="vz-ico ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICON[name]}</svg>`;
 
-    function verdictHtml(severity) {
+    function verdictHtml(severity, why) {
         const s = (severity || "OK").toUpperCase();
-        const [tone, ic, head, sub] = VERDICT[s] || VERDICT.OK;
+        const [tone, ic, head, plainSub] = VERDICT[s] || VERDICT.OK;
+        const sub = why && s !== "OK" && s !== "LOW" ? `${why} ${plainSub}` : plainSub;
         const level = Math.max(0, LADDER.indexOf(s === "WARNING" ? "MEDIUM" : s));
         const steps = LADDER.map((name, i) =>
             `<span class="vz-step ${i <= level ? "on vz-" + (i >= 4 ? "crit" : i >= 2 ? "warn" : "ok") : ""}" title="${name}"></span>`).join("");
@@ -439,6 +440,17 @@
         </div>`;
     }
 
+    // The single most pressing reason behind an urgent verdict, so "Stop driving" never looks unexplained.
+    function urgentReason(d, t) {
+        if (t && t.coolantTempC > 105) return "The engine is overheating.";
+        if (d.incident?.airbagsDeployed) return "The airbags went off.";
+        if (d.incident && (d.incident.parts || []).some((p) => p.critical && p.status === "likely_damaged")) return `The ${d.incident.title.toLowerCase()} damaged something important.`;
+        if (t && t.rpm > 4500) return "The engine is revving dangerously high.";
+        if (t && (t.dtcs || []).some((c) => /^P030/.test(c))) return "The engine is misfiring.";
+        if (t && t.fuelLevelPct < 5) return "The car is almost out of fuel.";
+        return "";
+    }
+
     function render(container, d, telemetry, opts) {
         if (!container || !d) return;
         opts = Object.assign({ risks: true, detailNodes: [] }, opts);
@@ -446,7 +458,7 @@
         const steps = allSteps(d);
         const fs = container.clientWidth && container.clientWidth < 520 ? 21 : 12;
         container.innerHTML = `<div class="vz">
-            ${verdictHtml(d.severity)}
+            ${verdictHtml(d.severity, urgentReason(d, telemetry))}
             <div class="vz-simple">
                 ${simpleHtml(d, telemetry)}
                 ${carHtml(d, fs)}
