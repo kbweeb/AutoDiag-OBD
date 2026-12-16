@@ -95,15 +95,20 @@
         const t = (k) => `<title>${esc(PART_NAME[k] + (marks[k] ? " — " + marks[k].why : ""))}</title>`;
         const zone = (k, d) => marks[k] ? `<path class="vz-zone vz-${marks[k].level}" d="${d}">${t(k)}</path>` : "";
         // Labels sit in a row above the car (parts in its top half) or below it, spread so none overlap.
+        const CHAR = 0.52, GAP = 14;  // bold label width per character (in font sizes), gap between labels
         const items = Object.keys(marks).map((k) => {
             const [x, y] = LABEL_AT[k] || [320, 100];
-            return { k, x, y, top: y <= 150, w: PART_NAME[k].length * fs * 0.56 + 14 };
+            return { k, x, y, top: y <= 150, fs };
         });
         ["top", "bottom"].forEach((row) => {
             // the top row leaves room for the FRONT / REAR markers in its corners
-            const corner = 30 + fs * 6.6;  // room for the FRONT / REAR markers
+            const corner = 30 + fs * 5.2;
             const LEFT = row === "top" ? corner : 20, RIGHT = row === "top" ? 640 - corner : 620;
             const r = items.filter((i) => i.top === (row === "top")).sort((a, b) => a.x - b.x);
+            // a crowded row gets smaller type instead of spilling into the corners
+            const need = r.reduce((s, i) => s + PART_NAME[i.k].length * CHAR * fs + GAP, 0);
+            const rowFs = need > RIGHT - LEFT ? Math.max(10, fs * (RIGHT - LEFT) / need) : fs;
+            r.forEach((i) => { i.fs = rowFs; i.w = PART_NAME[i.k].length * CHAR * rowFs + GAP; });
             let edge = LEFT;
             r.forEach((i) => { i.lx = Math.max(i.x, edge + i.w / 2); edge = i.lx + i.w / 2; });
             edge = RIGHT;
@@ -111,11 +116,11 @@
         });
         const y0 = items.some((i) => i.top) ? 0 : 34;
         const labels = items.map((i) => {
-            const ly = i.top ? 8 + fs : 250;
+            const ly = i.top ? 8 + fs : 250;  // rows keep the full-size baseline even when their type shrinks
             return `<g class="vz-lab vz-${marks[i.k].level}">
-                <line x1="${i.x}" y1="${i.y}" x2="${i.lx.toFixed(1)}" y2="${i.top ? ly + 5 : ly - fs - 1}"/>
+                <line x1="${i.x}" y1="${i.y}" x2="${i.lx.toFixed(1)}" y2="${i.top ? ly + 5 : ly - i.fs - 1}"/>
                 <circle cx="${i.x}" cy="${i.y}" r="3.5"/>
-                <text x="${i.lx.toFixed(1)}" y="${ly}" text-anchor="middle" style="font-size:${fs}px">${esc(PART_NAME[i.k])}</text></g>`;
+                <text x="${i.lx.toFixed(1)}" y="${ly}" text-anchor="middle" style="font-size:${i.fs.toFixed(1)}px">${esc(PART_NAME[i.k])}</text></g>`;
         });
         return `<svg class="vz-car" viewBox="0 ${y0} 640 ${258 - y0}" role="img" aria-label="Car diagram: ${esc(Object.keys(marks).map((k) => PART_NAME[k]).join(", ") || "no parts flagged")}">
           <line x1="20" y1="226" x2="620" y2="226" class="vz-ground"/>
