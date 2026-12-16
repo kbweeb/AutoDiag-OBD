@@ -189,6 +189,13 @@ Docker build join the parts.
 512 MB instance to itself) and PostgreSQL. Free services sleep after 15 minutes without traffic, so the first visit after
 that takes a minute or two. Render deletes free databases after 30 days.
 
+Live dashboard: https://autodiag-dashboard-y3kg.onrender.com. A vehicle appears once something posts telemetry to it,
+so point the simulator at the live backend:
+
+```
+venv\Scripts\python vehicle-simulator\simulator.py https://autodiag-backend-y3kg.onrender.com
+```
+
 ## Tests
 ```bat
 cd backend && mvnw.cmd test -Dtest=HealthServiceTest     :: rule engine (no database needed)

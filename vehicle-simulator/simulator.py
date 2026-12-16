@@ -1,10 +1,16 @@
+import os
 import random
+import sys
 import time
 from datetime import datetime, timezone
 
 import requests
 
-API_URL = "http://localhost:8081/api/v1/telemetry"
+# Local backend by default. To feed the live Render backend instead:
+#   python simulator.py https://autodiag-backend-y3kg.onrender.com
+BACKEND = (sys.argv[1] if len(sys.argv) > 1
+           else os.environ.get("AUTODIAG_BACKEND_URL", "http://localhost:8081"))
+API_URL = BACKEND.rstrip("/") + "/api/v1/telemetry"
 
 VEHICLE_ID = "TOYOTA-001"
 
@@ -64,6 +70,7 @@ def start_simulation():
 
     print("AutoDiag Vehicle Simulator Started")
     print("Vehicle:", VEHICLE_ID)
+    print("Backend:", API_URL)
     print("Sending telemetry every 3 seconds...")
     print("Press CTRL+C to stop.\n")
 
@@ -75,7 +82,7 @@ def start_simulation():
             response = requests.post(
                 API_URL,
                 json=telemetry,
-                timeout=5
+                timeout=90  # a sleeping free Render service takes up to a minute to wake
             )
 
             response.raise_for_status()
