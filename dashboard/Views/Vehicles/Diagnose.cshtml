@@ -37,7 +37,9 @@
             <span><span class="sev sev-@d.Severity.ToLowerInvariant()">@d.Severity</span> Result</span>
             <span class="small text-muted">@d.GeneratedAt.ToLocalTime().ToString("T")</span>
         </div>
-        <p class="mb-0">@d.Summary</p>
+        <div id="viz"></div>
+        <script type="application/json" id="diag-data">@Json.Serialize(d)</script>
+        <p class="mb-0 mt-2">@d.Summary</p>
         <div id="writeup" data-writeup-id="@d.WriteupId" hidden></div>
 
         @if (d.LikelyCauses.Count > 0)
@@ -206,6 +208,19 @@
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
     <script>
+        (async function () {
+            // Pictures first: the same visual panel as the live page, with the latest reading if there is one.
+            var data = document.getElementById('diag-data'), viz = document.getElementById('viz');
+            if (data && viz && window.autodiagViz) {
+                var d = JSON.parse(data.textContent), t = null;
+                window.autodiagViz.render(viz, d, null, { risks: false });
+                try {
+                    var r = await fetch('/dash/api/' + encodeURIComponent(d.vehicleId) + '/live', { cache: 'no-store' });
+                    if (r.ok) t = (await r.json()).telemetry;
+                } catch (e) { }
+                if (t) window.autodiagViz.render(viz, d, t, { risks: false });
+            }
+        })();
         (function () {
             var w = document.getElementById('writeup');
             if (w && w.dataset.writeupId) window.autodiagWriteup(w, w.dataset.writeupId);

@@ -14,6 +14,7 @@
 
     let history = [];          // telemetry points, oldest first
     let lastTimestamp = null;
+    let lastTelemetry = null;  // newest reading, drawn against normal ranges in the diagnosis
     const MAX_POINTS = 600;
 
     // ---------- gauges (SVG semicircle) ----------
@@ -126,6 +127,7 @@
             setConn("ok");
             renderHealth(snap.health);
             if (snap.telemetry) {
+                lastTelemetry = snap.telemetry;
                 renderTelemetry(snap.telemetry);
                 if (snap.telemetry.timestamp !== lastTimestamp) {
                     lastTimestamp = snap.telemetry.timestamp;
@@ -164,13 +166,16 @@
                 body: JSON.stringify({ question: $("question").value.trim() || null }),
             });
             out.innerHTML = `<div class="diag">
-                <span class="sev sev-${esc(d.severity.toLowerCase())}">${esc(d.severity)}</span>
-                <p class="mt-2 mb-0">${esc(d.summary)}</p>
+                <div id="viz"></div>
                 <div id="writeup" hidden></div>
-                ${list("Likely causes", d.likelyCauses)}
-                ${list("What to do", d.recommendedActions)}
+                <details class="vz-details"><summary>Full text explanation</summary>
+                    <p class="mt-2 mb-0">${esc(d.summary)}</p>
+                    ${list("Likely causes", d.likelyCauses)}
+                    ${list("What to do", d.recommendedActions)}
+                </details>
                 <div class="refs">Based on: ${d.references.map((r) => esc(r.code)).join(", ") || "—"} · ${esc(d.source)}</div>
             </div>`;
+            window.autodiagViz?.render($("viz"), d, lastTelemetry);
             window.autodiagWriteup?.($("writeup"), d.writeupId);
         } catch (e) {
             out.innerHTML = `<div class="alert alert-warning mb-0">${esc(e.message)}</div>`;
