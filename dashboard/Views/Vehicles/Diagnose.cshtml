@@ -39,7 +39,10 @@
         </div>
         <div id="viz"></div>
         <script type="application/json" id="diag-data">@Json.Serialize(d)</script>
-        <p class="mb-0 mt-2">@d.Summary</p>
+        @* The plain answer is drawn into #viz; everything below sits behind its "Explain more" button. *@
+        <div class="vz-card vz-fulltext" data-vz-detail>
+        <div class="vz-title"><span>Full explanation</span></div>
+        <p class="mb-0">@d.Summary</p>
         <div id="writeup" data-writeup-id="@d.WriteupId" hidden></div>
 
         @if (d.LikelyCauses.Count > 0)
@@ -59,12 +62,13 @@
                 · source: @d.Source
             </div>
         }
+        </div>
     </section>
 
     var inc = d.Incident;
     if (inc != null)
     {
-        <section class="card-ish diag incident-card">
+        <section class="card-ish diag incident-card" data-vz-detail>
             <div class="section-title">
                 <span><span class="sev sev-@inc.Severity.ToLowerInvariant()">@inc.Severity</span> @inc.Title</span>
                 <span class="small text-muted">
@@ -109,7 +113,7 @@
     if (ma != null && !ma.IsHealthy)
     {
         var rc = ma.RootCause;
-        <section class="card-ish diag model-diag">
+        <section class="card-ish diag model-diag" data-vz-detail>
             <div class="section-title">
                 <span><span class="sev sev-@ma.Severity.ToLowerInvariant()">@ma.Severity</span> Root cause</span>
                 <span class="small text-muted">@ma.HistoryDays days of history</span>
@@ -161,7 +165,7 @@
 
     if (ma != null)
     {
-        <section class="card-ish diag">
+        <section class="card-ish diag" data-vz-detail>
             <div class="section-title">
                 <span>What happens next</span>
                 @if (ma.Prognosis.DaysToCritical is double dtc)
@@ -213,12 +217,13 @@
             var data = document.getElementById('diag-data'), viz = document.getElementById('viz');
             if (data && viz && window.autodiagViz) {
                 var d = JSON.parse(data.textContent), t = null;
-                window.autodiagViz.render(viz, d, null, { risks: false });
+                var detail = Array.prototype.slice.call(document.querySelectorAll('[data-vz-detail]'));
+                window.autodiagViz.render(viz, d, null, { risks: false, detailNodes: detail });
                 try {
                     var r = await fetch('/dash/api/' + encodeURIComponent(d.vehicleId) + '/live', { cache: 'no-store' });
                     if (r.ok) t = (await r.json()).telemetry;
                 } catch (e) { }
-                if (t) window.autodiagViz.render(viz, d, t, { risks: false });
+                if (t) window.autodiagViz.render(viz, d, t, { risks: false, detailNodes: detail });
             }
         })();
         (function () {

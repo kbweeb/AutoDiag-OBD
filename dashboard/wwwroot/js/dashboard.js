@@ -165,17 +165,17 @@
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ question: $("question").value.trim() || null }),
             });
-            out.innerHTML = `<div class="diag">
-                <div id="viz"></div>
+            // Simple answer first; the text, the AI write-up and the sources sit behind "Explain more".
+            out.innerHTML = `<div class="diag"><div id="viz"></div></div>`;
+            const text = document.createElement("div");
+            text.className = "vz-card vz-fulltext";
+            text.innerHTML = `<div class="vz-title"><span>Full explanation</span></div>
+                <p class="mb-0">${esc(d.summary)}</p>
                 <div id="writeup" hidden></div>
-                <details class="vz-details"><summary>Full text explanation</summary>
-                    <p class="mt-2 mb-0">${esc(d.summary)}</p>
-                    ${list("Likely causes", d.likelyCauses)}
-                    ${list("What to do", d.recommendedActions)}
-                </details>
-                <div class="refs">Based on: ${d.references.map((r) => esc(r.code)).join(", ") || "—"} · ${esc(d.source)}</div>
-            </div>`;
-            window.autodiagViz?.render($("viz"), d, lastTelemetry);
+                ${list("Likely causes", d.likelyCauses)}
+                ${list("What to do", d.recommendedActions)}
+                <div class="refs">Based on: ${d.references.map((r) => esc(r.code)).join(", ") || "—"} · ${esc(d.source)}</div>`;
+            window.autodiagViz.render($("viz"), d, lastTelemetry, { detailNodes: [text] });
             window.autodiagWriteup?.($("writeup"), d.writeupId);
         } catch (e) {
             out.innerHTML = `<div class="alert alert-warning mb-0">${esc(e.message)}</div>`;

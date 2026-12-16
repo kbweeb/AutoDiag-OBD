@@ -49,6 +49,56 @@
         </div>`;
     }
 
+    // ---------- plain language, for people who don't know how cars work ----------
+    // Every fault the model can name: [what it is, in everyday words; what it means; what you might notice]
+    const PLAIN = {
+        thermostat_stuck_open: ["The engine isn't warming up properly", "A valve that controls engine temperature is stuck open, so the engine runs colder than it should.", "a weak heater and higher fuel use"],
+        thermostat_stuck_closed: ["The engine is getting too hot", "A valve that lets coolant reach the radiator is stuck shut, so heat can't escape the engine.", "the temperature gauge climbing, steam or a hot smell"],
+        coolant_leak: ["The car is losing coolant", "The liquid that keeps the engine cool is leaking out, so the engine can overheat.", "puddles under the car or a low-coolant warning"],
+        radiator_fan_failure: ["The cooling fan isn't working", "The fan that blows air through the radiator isn't switching on, so the engine gets hot when you drive slowly or stop.", "overheating in traffic but not on open roads"],
+        water_pump_failure: ["The coolant pump is wearing out", "The pump that moves coolant around the engine is failing, so heat isn't carried away.", "overheating, a whining noise, drips at the front of the engine"],
+        ect_sensor_fault: ["The engine's thermometer is faulty", "The sensor that measures engine temperature gives wrong readings, so the engine may run badly.", "a jumpy temperature gauge or hard starting"],
+        ignition_coil_failure: ["One part of the engine isn't firing", "The part that makes the spark in one cylinder has failed, so the engine runs unevenly.", "shaking, jerky speeding up, a flashing engine light"],
+        worn_spark_plugs: ["The spark plugs are worn out", "The small parts that make the spark to burn fuel are worn.", "rough running when stopped, slower speeding up, more fuel used"],
+        vacuum_leak: ["Air is leaking into the engine", "Extra air is getting in through a crack or loose hose, which upsets the fuel mix.", "a hissing sound, rough or high revs when stopped"],
+        dirty_maf_sensor: ["The air sensor is dirty", "The sensor that measures air going into the engine is dirty, so the car mixes fuel wrongly.", "hesitation, poor power, more fuel used"],
+        fuel_delivery_weak: ["Not enough fuel is reaching the engine", "The fuel pump or fuel filter isn't delivering enough fuel.", "power loss uphill or when speeding up, cutting out"],
+        catalyst_degraded: ["The exhaust cleaner is worn out", "The part that cleans the exhaust fumes (the catalytic converter) has worn out.", "a rotten-egg smell or a failed emissions test"],
+        evap_leak: ["Fuel fumes are escaping", "Petrol vapour is leaking out, often just from a loose fuel cap.", "a fuel smell; usually not urgent"],
+        idle_control_fault: ["The engine struggles when stopped", "The part that keeps the engine running smoothly at a standstill is dirty or failing.", "stalling or uneven revs at traffic lights"],
+        vss_fault: ["The speed sensor isn't working", "The part that tells the car how fast it is going has stopped sending a signal.", "the speedometer dropping to zero, rough gear changes, an ABS light"],
+        crank_cam_sensor: ["An engine timing sensor is failing", "A sensor the engine needs to know when to fire is failing.", "stalling, cutting out or trouble starting"],
+        injector_leak_rich: ["Too much fuel is going in", "A fuel injector is leaking or fuel pressure is too high, so the engine gets more fuel than it can burn.", "black smoke, a fuel smell, high fuel use"],
+        transmission_slip: ["The gearbox is slipping", "The gearbox isn't gripping properly, so engine power doesn't fully reach the wheels.", "revs rising without the car speeding up, delayed gear changes"],
+        egr_flow_low: ["A pollution valve is blocked", "A valve that feeds some exhaust back into the engine to cut pollution is clogged.", "knocking noises or a failed emissions test"],
+        low_oil_pressure: ["The engine isn't getting enough oil", "Oil protects the engine's moving parts; without enough pressure they wear fast.", "an oil warning light or ticking noises"],
+        charging_system: ["The battery isn't charging", "The alternator or battery isn't keeping the battery topped up.", "dim lights, slow starting, a battery warning light"],
+    };
+    // Parts a crash or flood can hit, as a non-mechanic would say them
+    const INC_PLAIN = {
+        radiator: "radiator (it keeps the engine cool)", engine_bay_wiring: "wiring under the bonnet", engine_mounts: "mounts that hold the engine in place",
+        ac_condenser: "air-con radiator", front_body: "front bumper and body", rear_body: "rear bumper and body", doors_body: "doors and side panels",
+        front_suspension: "front suspension (what keeps the ride smooth and the wheels straight)", rear_suspension: "rear suspension",
+        side_suspension: "suspension on that side", brakes_tyres: "brakes and tyres", wheel_speed_sensor: "wheel speed sensors (used by ABS)",
+        front_crash_sensors: "crash sensors for the airbags", side_airbags: "side airbags", cooling_fan: "cooling fan",
+        fuel_tank: "fuel tank", fuel_pump: "fuel pump", exhaust: "exhaust pipe", oil_pan: "engine oil sump", transmission_pan: "gearbox oil pan",
+        charging: "battery and charging", fuses_electrics: "fuses and electrics", wet_electrics: "electrics", wet_intake: "engine air intake",
+        engine_oil_water: "engine oil (water may have got in)", hydrolock: "engine (water may have got inside)", cv_joints: "drive shafts to the wheels",
+    };
+    const SYSTEM_PLAIN = {
+        "Cooling": "Cooling", "Ignition": "Spark / ignition", "Fuel and air metering": "Fuel & air", "Fuel system": "Fuel supply",
+        "Emissions": "Exhaust", "Air intake": "Air intake", "Transmission": "Gearbox", "Engine management": "Engine sensors",
+        "Lubrication": "Engine oil", "Electrical": "Battery & electrics",
+    };
+    // What each part on the car picture does, in a few words
+    const PART_DOES = {
+        radiator: "keeps the engine cool", intake: "lets air into the engine", engine: "makes the power",
+        ignition: "make the spark that burns the fuel", oilpan: "holds the engine oil", battery: "starts the car and powers the electrics",
+        gearbox: "sends the power to the wheels", fueltank: "store and pump the fuel", exhaust: "carry away and clean the fumes",
+        wheelF: "tyre, brakes and suspension", wheelR: "tyre, brakes and suspension", zoneFront: "bumper and front body",
+        zoneRear: "bumper and rear body", zoneSide: "doors, side panels and side airbags", zoneRoof: "roof and pillars",
+    };
+
     // ---------- car diagram ----------
     const SYSTEM_PARTS = {
         "cooling": ["radiator"], "ignition": ["ignition"], "fuel and air metering": ["intake"], "air intake": ["intake"],
@@ -189,11 +239,13 @@
         ].join("");
         const chips = [];
         if (d.incident) chips.push(d.incident.title + (d.incident.zone ? " · " + d.incident.zone : ""));
-        if (d.analysis && !d.analysis.isHealthy) chips.push(d.analysis.rootCause.system);
+        if (d.analysis && !d.analysis.isHealthy) chips.push(SYSTEM_PLAIN[d.analysis.rootCause.system] || d.analysis.rootCause.system);
         return `<div class="vz-card">
             <div class="vz-title"><span>Where the problem is</span><span>${chips.map((c) => `<span class="vz-chip">${esc(c)}</span>`).join(" ")}</span></div>
             ${carSvg(marks, fs)}
             <div class="vz-legend">${legend || "<span>No part flagged.</span>"}</div>
+            ${Object.keys(marks).length ? `<ul class="vz-partkey">${Object.keys(marks).map((k) =>
+                `<li><i class="vz-sw vz-${marks[k].level}"></i><b>${esc(PART_NAME[k])}</b>${PART_DOES[k] ? " – " + esc(PART_DOES[k]) : ""}</li>`).join("")}</ul>` : ""}
         </div>`;
     }
 
@@ -211,7 +263,7 @@
                         <circle cx="40" cy="40" r="${r}" class="vz-ring-bg"/>
                         <circle cx="40" cy="40" r="${r}" class="vz-ring-fg" stroke-dasharray="${(c * L).toFixed(1)} ${L.toFixed(1)}" transform="rotate(-90 40 40)"/>
                     </svg>
-                    <div><div class="vz-hero">${pct(c)}</div><div class="vz-muted">sure it is <strong>${esc(rc.title)}</strong></div>
+                    <div><div class="vz-hero">${pct(c)}</div><div class="vz-muted">sure it is <strong>${esc(PLAIN[rc.id]?.[0].toLowerCase() || rc.title)}</strong>${PLAIN[rc.id] ? ` (mechanics call it: ${esc(rc.title)})` : ""}</div>
                     ${rc.mechanism ? `<div class="vz-mech">${esc(rc.mechanism.split(/(?<=\.)\s/)[0])}</div>` : ""}
                     ${a.lowConfidence ? `<div class="vz-note">${icon("alert", "vz-warn-ink")} The data fits several faults: a best guess.</div>` : ""}</div>
                 </div></div>`;
@@ -318,14 +370,16 @@
         if (/\b(drive|driving)\b/.test(s)) return ["drive", "info"];
         return ["search", "info"];
     }
-    function stepsHtml(d) {
+    function allSteps(d) {
         const a = d.analysis;
         // After an incident its safety checks come first, then the fix for the fault the model found.
         const fix = a && !a.isHealthy && a.actions?.length ? a.actions : d.recommendedActions || [];
-        const steps = [...new Set([...(d.incident?.safety || []).slice(0, 3), ...fix])].slice(0, 7);
+        return [...new Set([...(d.incident?.safety || []).slice(0, 3), ...fix])].slice(0, 7);
+    }
+    function stepsHtml(steps, title) {
         if (!steps.length) return "";
         return `<div class="vz-card">
-            <div class="vz-title"><span>What to do, in order</span></div>
+            <div class="vz-title"><span>${esc(title)}</span></div>
             <ol class="vz-steps-list">${steps.map((s, i) => {
                 const [ic, tone] = stepIcon(s);
                 return `<li class="vz-stepcard vz-step-${tone}"><span class="vz-num">${i + 1}</span>${icon(ic)}<span>${esc(s)}</span></li>`;
@@ -333,20 +387,98 @@
         </div>`;
     }
 
+    // ---------- the plain-language answer shown first ----------
+    const sure = (c) => c >= 0.8 ? "very likely" : c >= 0.5 ? "likely" : "possibly";
+    const listOf = (names) => names.length <= 2 ? names.join(" and ")
+        : `${names.slice(0, 2).join(", ")} and ${names.length - 2} more`;
+    const firstSentence = (t) => (String(t || "").match(/^.*?[.!?](\s|$)/) || [t || ""])[0].trim();
+    function headlines(d) {
+        // [big line, explanation, "you might notice"] in everyday words
+        const out = [];
+        const inc = d.incident, a = d.analysis;
+        if (inc) {
+            const hit = (inc.parts || []).filter((p) => p.status === "likely_damaged").map((p) => INC_PLAIN[p.id] || p.name.toLowerCase());
+            out.push(hit.length
+                ? [`The ${inc.title.toLowerCase()} probably damaged the ${listOf(hit)}`, "The readings after it point to this. Have these checked before relying on the car.", ""]
+                : [`No damage from the ${inc.title.toLowerCase()} shows in the data yet`, "Some parts can't be seen by the car's sensors, so give them a look.", ""]);
+        }
+        if (a && !a.isHealthy && a.rootCause) {
+            const rc = a.rootCause, p = PLAIN[rc.id];
+            const how = sure(rc.confidence);
+            out.push(p ? [p[0], `${p[1]} The AI thinks this is ${how} the problem.`, p[2]]
+                       : [rc.title, `The AI thinks this is ${how} the problem.`, ""]);
+        } else if (a && a.isHealthy && !inc) out.push(["No fault found", "Everything the car reports looks normal.", ""]);
+        if (!out.length) out.push([firstSentence(d.summary), "", ""]);
+        return out;
+    }
+    const OFF_WORDS = {
+        coolantTempC: ["too hot", "still cold"], rpm: ["revving very high", "very low"],
+        engineLoadPct: ["working very hard", ""], fuelLevelPct: ["", "running low"],
+    };
+    function offChips(t) {
+        if (!t) return [];
+        return RANGES.filter((r) => typeof t[r.key] === "number" && (t[r.key] > r.hi || t[r.key] < r.lo)).map((r) => {
+            const v = t[r.key], high = v > r.hi, word = OFF_WORDS[r.key][high ? 0 : 1];
+            if (!word) return "";
+            const fmt = r.key === "rpm" ? Math.round(v).toLocaleString() : Math.round(v);
+            return `<span class="vz-off vz-off-${high ? "crit" : "warn"}">${icon("alert")}<span><b>${esc(r.label)}</b> ${fmt} ${r.unit} · ${word}</span></span>`;
+        }).filter(Boolean);
+    }
+    function simpleHtml(d, t) {
+        const chips = offChips(t);
+        const codes = (t?.dtcs || []).length;
+        if (codes) chips.push(`<span class="vz-off vz-off-crit">${icon("alert")}<span><b>Warning light:</b> the car's computer has logged ${codes === 1 ? "a fault" : codes + " faults"}</span></span>`);
+        return `<div class="vz-card vz-what">
+            <div class="vz-title"><span>What's wrong</span></div>
+            ${headlines(d).map(([big, why, notice]) => `<div class="vz-problem">
+                <p class="vz-head-line">${esc(big)}</p>
+                ${why ? `<p class="vz-why">${esc(why)}</p>` : ""}
+                ${notice ? `<p class="vz-notice"><b>You might notice:</b> ${esc(notice)}.</p>` : ""}
+            </div>`).join("")}
+            ${chips.length ? `<div class="vz-offs">${chips.join("")}</div>` : ""}
+        </div>`;
+    }
+
     function render(container, d, telemetry, opts) {
         if (!container || !d) return;
-        opts = Object.assign({ risks: true, steps: true }, opts);
+        opts = Object.assign({ risks: true, detailNodes: [] }, opts);
+        const wasOpen = container.querySelector(".vz-detail") && !container.querySelector(".vz-detail").hidden;
+        const steps = allSteps(d);
+        const fs = container.clientWidth && container.clientWidth < 520 ? 21 : 12;
         container.innerHTML = `<div class="vz">
             ${verdictHtml(d.severity)}
-            <div class="vz-grid">
-                ${carHtml(d, container.clientWidth && container.clientWidth < 520 ? 21 : 12)}
-                ${confidenceHtml(d.analysis)}
-                ${readingsHtml(telemetry, d)}
-                ${timelineHtml(d.analysis)}
-                ${opts.risks ? risksHtml(d.analysis) : ""}
+            <div class="vz-simple">
+                ${simpleHtml(d, telemetry)}
+                ${carHtml(d, fs)}
+                ${stepsHtml(steps.slice(0, 2), "Do this first")}
             </div>
-            ${opts.steps ? stepsHtml(d) : ""}
+            <button type="button" class="vz-more" aria-expanded="false">${icon("search")}<span>Explain more</span></button>
+            <div class="vz-detail" hidden>
+                <p class="vz-detail-intro">The details behind this answer: how sure the AI is, what the readings show, how the fault developed and what happens if it is left.</p>
+                <div class="vz-grid">
+                    ${confidenceHtml(d.analysis)}
+                    ${readingsHtml(telemetry, d)}
+                    ${timelineHtml(d.analysis)}
+                    ${opts.risks ? risksHtml(d.analysis) : ""}
+                </div>
+                ${stepsHtml(steps, "Every step, in order")}
+                <div class="vz-detail-extra"></div>
+            </div>
         </div>`;
+        const more = container.querySelector(".vz-more"), detail = container.querySelector(".vz-detail");
+        const extra = container.querySelector(".vz-detail-extra");
+        (opts.detailNodes || []).forEach((n) => n && extra.appendChild(n));
+        const set = (open) => {
+            detail.hidden = !open;
+            more.setAttribute("aria-expanded", String(open));
+            more.querySelector("span").textContent = open ? "Show less" : "Explain more";
+        };
+        more.addEventListener("click", () => {
+            const open = detail.hidden;
+            set(open);
+            if (open) detail.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+        if (wasOpen) set(true);
     }
 
     window.autodiagViz = { render };
