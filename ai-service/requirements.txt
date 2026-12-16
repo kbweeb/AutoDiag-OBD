@@ -12,4 +12,4 @@ joblib>=1.4
 # fastembed>=0.4
 # Fine-tuned RAG retriever + writer (models/retriever, models/writer; see training/)
 onnxruntime>=1.20
-tokenizers>=0.20
+tokenizers>=0.20,<1.0
